@@ -1,31 +1,48 @@
-import { ref, computed } from 'vue';
-import { useDatabase } from './useDatabase';
+import { ref, computed, watch } from 'vue';
+import { dbRevision } from '../db/client';
+import {
+  fetchTransactions,
+  addTransaction as repoAdd,
+  updateTransaction as repoUpdate,
+  deleteTransaction as repoDelete,
+} from '../db/transactionsRepo';
+import { getCurrentISOString, getTodayISO } from '../utils/date';
 import type { Transaction, TransactionType } from '../types/database';
 
-export function useTransactions() {
-  const { fetchTransactions, addTransaction: dbAdd, deleteTransaction: dbDelete, updateTransaction: dbUpdate } = useDatabase();
+const transactions = ref<Transaction[]>([]);
+const isLoading = ref(false);
+let revisionWatcherRegistered = false;
 
-  const transactions = ref<Transaction[]>([]);
-  const isLoading = ref(false);
+async function loadTransactions() {
+  isLoading.value = true;
+  try {
+    transactions.value = await fetchTransactions();
+  } finally {
+    isLoading.value = false;
+  }
+}
+
+export function useTransactions() {
   const searchQuery = ref('');
   const selectedTypeFilter = ref<TransactionType | 'all'>('all');
 
-  async function loadTransactions() {
-    isLoading.value = true;
-    try {
-      transactions.value = await fetchTransactions();
-    } finally {
-      isLoading.value = false;
-    }
+  if (!revisionWatcherRegistered) {
+    revisionWatcherRegistered = true;
+    watch(dbRevision, () => {
+      void loadTransactions();
+    });
   }
 
   const filteredTransactions = computed(() => {
-    return transactions.value.filter(t => {
-      const matchesType = selectedTypeFilter.value === 'all' || t.type === selectedTypeFilter.value;
+    return transactions.value.filter((t) => {
+      const matchesType =
+        selectedTypeFilter.value === 'all' || t.type === selectedTypeFilter.value;
       const q = searchQuery.value.trim().toLowerCase();
-      const matchesSearch = !q ||
+      const catLabel = (t.category_name || t.category || '').toLowerCase();
+      const matchesSearch =
+        !q ||
         t.description.toLowerCase().includes(q) ||
-        (t.category && t.category.toLowerCase().includes(q)) ||
+        catLabel.includes(q) ||
         t.amount.toString().includes(q);
       return matchesType && matchesSearch;
     });
@@ -44,36 +61,41 @@ export function useTransactions() {
     type: TransactionType;
     description: string;
     amount: number;
-    category?: string;
+    category?: string | null;
+    category_id?: string | null;
     date?: string;
     recurring_template_id?: string;
     wishlist_item_id?: string;
   }) {
-    const now = new Date().toISOString();
+    const now = getCurrentISOString();
     const newTx: Omit<Transaction, 'is_deleted'> = {
-      id: crypto.randomUUID ? crypto.randomUUID() : `tx_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      date: payload.date || new Date().toISOString().substring(0, 10),
+      id:
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `tx_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      date: payload.date || getTodayISO(),
       type: payload.type,
       description: payload.description,
       amount: payload.amount,
-      category: payload.category || null,
-      recurring_template_id: payload.recurring_template_id || null,
-      wishlist_item_id: payload.wishlist_item_id || null,
+      category: payload.category ?? null,
+      category_id: payload.category_id ?? null,
+      recurring_template_id: payload.recurring_template_id ?? null,
+      wishlist_item_id: payload.wishlist_item_id ?? null,
       created_at: now,
       updated_at: now,
     };
 
-    await dbAdd(newTx);
+    await repoAdd(newTx);
     await loadTransactions();
   }
 
   async function deleteTransaction(id: string) {
-    await dbDelete(id);
+    await repoDelete(id);
     await loadTransactions();
   }
 
   async function updateTransaction(tx: Partial<Transaction> & { id: string }) {
-    await dbUpdate(tx);
+    await repoUpdate(tx);
     await loadTransactions();
   }
 

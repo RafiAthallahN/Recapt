@@ -4,7 +4,7 @@
     <div class="flex items-center justify-between">
       <div>
         <h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Dashboard</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400">Ringkasan arus kas & statistik keuangan</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Ringkasan kekayaan, budget & arus kas bulanan</p>
       </div>
 
       <button
@@ -16,18 +16,43 @@
       </button>
     </div>
 
-    <!-- Hero Card -->
-    <HeroNetIncome
-      :net-income="netIncome"
-      :total-income="totalIncome"
-      :total-outcome="totalOutcome"
-      :total-saving="totalSaving"
+    <!-- All-Time Cumulative Wealth Cards -->
+    <WealthSummaryCards
+      :total-cash="wealthSummary.total_cash"
+      :total-asset="wealthSummary.total_asset"
     />
 
-    <!-- Analytics Carousel / Grid -->
+    <!-- Month Period Selector -->
+    <MonthPeriodPicker
+      :month="selectedMonth"
+      @step="stepMonth"
+      @reset="resetToCurrentMonth"
+    />
+
+    <!-- Month-Scoped KPI Summary Card -->
+    <HeroNetIncome
+      :month="selectedMonth"
+      :balance="monthlySummary.balance"
+      :total-income="monthlySummary.income"
+      :total-outcome="monthlySummary.outcome"
+      :total-saving="monthlySummary.saving"
+      :saving-withdrawal="monthlySummary.saving_withdrawal"
+    />
+
+    <!-- Budget vs Actual Progress -->
+    <BudgetProgressCard
+      :month="selectedMonth"
+      :items="budgetProgress"
+      @open-drawer="openBudgetDrawer"
+    />
+
+    <!-- Analytics Grid: Category Breakdown, Weekly, 6-Month Cash Flow & Category Trends -->
     <AnalyticsSection
+      :month="selectedMonth"
       :weekly-totals="weeklyTotals"
-      :recent-transactions="transactions"
+      :category-breakdown="categoryBreakdown"
+      :monthly-cash-flow-window="monthlyCashFlowWindow"
+      :category-trends="categoryTrends"
     />
 
     <!-- Recent Activity Ledger Preview -->
@@ -36,54 +61,64 @@
       @view-all="$emit('viewTrackTab')"
       @delete="handleDelete"
     />
+
+    <!-- Category & Effective-Dated Budget Management Drawer -->
+    <CategoryBudgetDrawer
+      :is-open="isDrawerOpen"
+      :month="selectedMonth"
+      :focus-category-id="drawerFocusCategoryId"
+      @close="isDrawerOpen = false"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted } from 'vue';
 import { Plus } from 'lucide-vue-next';
+import WealthSummaryCards from './WealthSummaryCards.vue';
+import MonthPeriodPicker from './MonthPeriodPicker.vue';
 import HeroNetIncome from './HeroNetIncome.vue';
+import BudgetProgressCard from './BudgetProgressCard.vue';
 import AnalyticsSection from './AnalyticsSection.vue';
 import RecentLedger from './RecentLedger.vue';
-import { useDatabase } from '../../composables/useDatabase';
+import CategoryBudgetDrawer from './CategoryBudgetDrawer.vue';
 import { useTransactions } from '../../composables/useTransactions';
-import type { WeeklyTotal } from '../../types/database';
+import { useAnalytics } from '../../composables/useAnalytics';
+import { useBudgets } from '../../composables/useBudgets';
 
 defineEmits<{
   (e: 'openQuickAdd'): void;
   (e: 'viewTrackTab'): void;
 }>();
 
-const { fetchNetIncome, fetchWeeklyTotals } = useDatabase();
 const { transactions, loadTransactions, deleteTransaction } = useTransactions();
+const {
+  selectedMonth,
+  wealthSummary,
+  monthlySummary,
+  categoryBreakdown,
+  monthlyCashFlowWindow,
+  categoryTrends,
+  weeklyTotals,
+  loadAnalytics,
+  stepMonth,
+  resetToCurrentMonth,
+} = useAnalytics();
+const { budgetProgress, loadBudgetProgress } = useBudgets();
 
-const netIncome = ref(0);
-const weeklyTotals = ref<WeeklyTotal[]>([]);
+const isDrawerOpen = ref(false);
+const drawerFocusCategoryId = ref<string | null>(null);
 
-const totalIncome = computed(() => {
-  return transactions.value.filter(t => t.type === 'income').reduce((acc, t) => acc + t.amount, 0);
-});
-
-const totalOutcome = computed(() => {
-  return transactions.value.filter(t => t.type === 'outcome').reduce((acc, t) => acc + t.amount, 0);
-});
-
-const totalSaving = computed(() => {
-  return transactions.value.filter(t => t.type === 'saving').reduce((acc, t) => acc + t.amount, 0);
-});
-
-async function refreshDashboard() {
-  await loadTransactions();
-  netIncome.value = await fetchNetIncome();
-  weeklyTotals.value = await fetchWeeklyTotals();
+function openBudgetDrawer(categoryId?: string) {
+  drawerFocusCategoryId.value = categoryId ?? null;
+  isDrawerOpen.value = true;
 }
 
 async function handleDelete(id: string) {
   await deleteTransaction(id);
-  await refreshDashboard();
 }
 
-onMounted(() => {
-  refreshDashboard();
+onMounted(async () => {
+  await Promise.all([loadTransactions(), loadAnalytics(), loadBudgetProgress()]);
 });
 </script>

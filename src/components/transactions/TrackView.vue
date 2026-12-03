@@ -59,6 +59,13 @@
         >
           Tabungan
         </button>
+        <button
+          @click="selectedTypeFilter = 'saving_withdrawal'"
+          class="flex-1 sm:flex-initial text-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all"
+          :class="selectedTypeFilter === 'saving_withdrawal' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400'"
+        >
+          Tarik
+        </button>
       </div>
     </div>
 

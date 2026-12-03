@@ -24,7 +24,7 @@
           <div class="grid grid-cols-3 gap-2 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl">
             <button
               type="button"
-              @click="type = 'outcome'"
+              @click="selectMainType('outcome')"
               class="py-2 px-2 sm:px-3 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1 sm:space-x-1.5 transition-all"
               :class="type === 'outcome' ? 'bg-rose-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
             >
@@ -34,7 +34,7 @@
 
             <button
               type="button"
-              @click="type = 'income'"
+              @click="selectMainType('income')"
               class="py-2 px-2 sm:px-3 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1 sm:space-x-1.5 transition-all"
               :class="type === 'income' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
             >
@@ -44,12 +44,35 @@
 
             <button
               type="button"
-              @click="type = 'saving'"
+              @click="selectMainType('saving')"
               class="py-2 px-2 sm:px-3 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1 sm:space-x-1.5 transition-all"
-              :class="type === 'saving' ? 'bg-blue-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+              :class="isSavingMode ? 'bg-blue-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
             >
               <PiggyBank class="w-4 h-4 shrink-0" />
               <span class="truncate">Tabungan</span>
+            </button>
+          </div>
+
+          <!-- Saving Sub-Toggle: Setor / Tarik -->
+          <div
+            v-if="isSavingMode"
+            class="grid grid-cols-2 gap-2 p-1 bg-blue-500/10 border border-blue-500/20 rounded-xl"
+          >
+            <button
+              type="button"
+              @click="type = 'saving'"
+              class="py-1.5 px-3 rounded-lg text-xs font-semibold transition-all"
+              :class="type === 'saving' ? 'bg-blue-500 text-white shadow-xs' : 'text-blue-700 dark:text-blue-300'"
+            >
+              Setor Tabungan
+            </button>
+            <button
+              type="button"
+              @click="type = 'saving_withdrawal'"
+              class="py-1.5 px-3 rounded-lg text-xs font-semibold transition-all"
+              :class="type === 'saving_withdrawal' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-700 dark:text-amber-300'"
+            >
+              Tarik ke Cash
             </button>
           </div>
 
@@ -109,21 +132,22 @@
             <input
               v-model="description"
               type="text"
-              placeholder="Contoh: Makan Siang, Gaji, RDPU, Cicilan UKT"
+              :placeholder="type === 'saving_withdrawal' ? 'Contoh: Tarik Dana Darurat' : 'Contoh: Makan Siang, Gaji, RDPU, Cicilan UKT'"
               required
               class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white transition-all"
             />
           </div>
 
-          <!-- Category & Date Row -->
-          <div class="grid grid-cols-2 gap-3">
+          <!-- Category Picker & Date -->
+          <div class="space-y-3">
             <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Kategori (Opsional)</label>
-              <input
-                v-model="category"
-                type="text"
-                placeholder="Makanan, Edukasi, Tagihan"
-                class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white transition-all"
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+                Kategori (Opsional)
+              </label>
+              <CategoryPicker
+                v-model="categoryId"
+                :category-type="pickerCategoryType"
+                @select="handleCategorySelect"
               />
             </div>
 
@@ -156,10 +180,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, nextTick } from 'vue';
+import { ref, computed, watch, nextTick } from 'vue';
 import { X, ArrowDownRight, ArrowUpRight, PiggyBank, Check } from 'lucide-vue-next';
+import CategoryPicker from './CategoryPicker.vue';
 import { getTodayISO } from '../../utils/date';
-import type { TransactionType } from '../../types/database';
+import type { Category, CategoryType, TransactionType } from '../../types/database';
 
 const props = defineProps<{
   isOpen: boolean;
@@ -171,7 +196,8 @@ const emit = defineEmits<{
     type: TransactionType;
     description: string;
     amount: number;
-    category?: string;
+    category?: string | null;
+    category_id?: string | null;
     date: string;
   }): void;
 }>();
@@ -179,23 +205,47 @@ const emit = defineEmits<{
 const type = ref<TransactionType>('outcome');
 const amount = ref<number | ''>('');
 const description = ref('');
-const category = ref('');
+const categoryId = ref<string | null>(null);
+const categoryName = ref<string | null>(null);
 const date = ref(getTodayISO());
 const amountInputRef = ref<HTMLInputElement | null>(null);
 
-watch(() => props.isOpen, (newVal) => {
-  if (newVal) {
-    type.value = 'outcome';
-    amount.value = '';
-    description.value = '';
-    category.value = '';
-    date.value = getTodayISO();
+const isSavingMode = computed(() => type.value === 'saving' || type.value === 'saving_withdrawal');
+const pickerCategoryType = computed<CategoryType>(() =>
+  type.value === 'saving_withdrawal' ? 'saving' : type.value
+);
 
-    nextTick(() => {
-      amountInputRef.value?.focus();
-    });
+function selectMainType(nextType: CategoryType) {
+  if (nextType === 'saving' && isSavingMode.value) return;
+  const prevCatType = pickerCategoryType.value;
+  type.value = nextType;
+  if (prevCatType !== nextType) {
+    categoryId.value = null;
+    categoryName.value = null;
   }
-});
+}
+
+function handleCategorySelect(cat: Category | null) {
+  categoryName.value = cat ? cat.name : null;
+}
+
+watch(
+  () => props.isOpen,
+  (newVal) => {
+    if (newVal) {
+      type.value = 'outcome';
+      amount.value = '';
+      description.value = '';
+      categoryId.value = null;
+      categoryName.value = null;
+      date.value = getTodayISO();
+
+      nextTick(() => {
+        amountInputRef.value?.focus();
+      });
+    }
+  }
+);
 
 function appendZeros(multiplier: number) {
   const current = typeof amount.value === 'number' ? amount.value : 0;
@@ -217,7 +267,8 @@ function submitForm() {
     type: type.value,
     description: description.value,
     amount: amount.value,
-    category: category.value || undefined,
+    category: categoryName.value,
+    category_id: categoryId.value,
     date: date.value,
   });
 

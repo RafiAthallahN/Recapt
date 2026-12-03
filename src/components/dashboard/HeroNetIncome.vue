@@ -5,22 +5,30 @@
     <div class="absolute right-24 -bottom-16 w-40 h-40 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
 
     <div class="relative z-10 space-y-2">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Arus Kas Clean (Net Income)</span>
-        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700/60">
-          Periode Ini
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Saldo Arus Kas Bulanan
+        </span>
+        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700/60 shrink-0">
+          {{ monthLabel }}
         </span>
       </div>
 
-      <!-- Main Net Amount -->
-      <div class="flex items-baseline space-x-2">
+      <!-- Main Monthly Balance -->
+      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h1
           class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight truncate"
-          :class="netIncome >= 0 ? 'text-white' : 'text-rose-400'"
-          :title="formatIDR(netIncome)"
+          :class="balance >= 0 ? 'text-white' : 'text-rose-400'"
+          :title="formatIDR(balance)"
         >
-          {{ formatIDR(netIncome) }}
+          {{ formatIDR(balance) }}
         </h1>
+        <span
+          v-if="savingWithdrawal > 0"
+          class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30"
+        >
+          Termasuk tarik tabungan {{ formatIDR(savingWithdrawal) }}
+        </span>
       </div>
     </div>
 
@@ -63,13 +71,20 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { ArrowUpRight, ArrowDownRight, PiggyBank } from 'lucide-vue-next';
 import { formatIDR } from '../../utils/currency';
+import { formatMonthLabel } from '../../utils/date';
 
-defineProps<{
-  netIncome: number;
+const props = defineProps<{
+  month: string;
+  balance: number;
   totalIncome: number;
   totalOutcome: number;
   totalSaving: number;
+  savingWithdrawal?: number;
 }>();
+
+const monthLabel = computed(() => formatMonthLabel(props.month));
+const savingWithdrawal = computed(() => props.savingWithdrawal ?? 0);
 </script>

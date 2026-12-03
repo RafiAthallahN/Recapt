@@ -121,6 +121,7 @@
                 <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Jenis Transaksi</label>
                 <select
                   v-model="type"
+                  @change="categoryId = null; categoryName = null"
                   class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm font-medium text-slate-900 dark:text-white"
                 >
                   <option value="outcome">Pengeluaran</option>
@@ -139,6 +140,15 @@
                   class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400"
                 />
               </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Kategori (Opsional)</label>
+              <CategoryPicker
+                v-model="categoryId"
+                :category-type="type"
+                @select="categoryName = $event ? $event.name : null"
+              />
             </div>
 
             <div class="pt-2 flex items-center space-x-2">
@@ -167,9 +177,10 @@
 import { ref, onMounted } from 'vue';
 import { Plus, X, Repeat } from 'lucide-vue-next';
 import RecurringCard from './RecurringCard.vue';
+import CategoryPicker from '../transactions/CategoryPicker.vue';
 import { useRecurring } from '../../composables/useRecurring';
 import { formatIDR } from '../../utils/currency';
-import type { TransactionType } from '../../types/database';
+import type { CategoryType } from '../../types/database';
 
 const {
   activeTemplates,
@@ -185,8 +196,10 @@ const showAddModal = ref(false);
 const description = ref('');
 const amount = ref<number | ''>('');
 const dayOfMonth = ref<number>(1);
-const type = ref<TransactionType>('outcome');
+const type = ref<CategoryType>('outcome');
 const totalInstallments = ref<number | ''>('');
+const categoryId = ref<string | null>(null);
+const categoryName = ref<string | null>(null);
 
 async function handleCreateTemplate() {
   if (!description.value || typeof amount.value !== 'number' || amount.value <= 0) return;
@@ -196,6 +209,8 @@ async function handleCreateTemplate() {
     amount: amount.value,
     day_of_month: dayOfMonth.value,
     type: type.value,
+    category: categoryName.value,
+    category_id: categoryId.value,
     total_installments: typeof totalInstallments.value === 'number' ? totalInstallments.value : null,
   });
 
@@ -203,6 +218,8 @@ async function handleCreateTemplate() {
   amount.value = '';
   dayOfMonth.value = 1;
   totalInstallments.value = '';
+  categoryId.value = null;
+  categoryName.value = null;
   showAddModal.value = false;
 }
 

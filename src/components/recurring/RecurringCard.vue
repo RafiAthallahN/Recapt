@@ -5,7 +5,7 @@
   >
     <div class="flex items-start justify-between">
       <div class="space-y-1">
-        <div class="flex items-center space-x-2">
+        <div class="flex items-center flex-wrap gap-1.5">
           <span
             class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide"
             :class="{
@@ -15,6 +15,9 @@
             }"
           >
             {{ template.type === 'outcome' ? 'Pengeluaran' : template.type === 'income' ? 'Pemasukan' : 'Tabungan' }}
+          </span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-medium text-slate-600 dark:text-slate-300">
+            {{ displayCategory }}
           </span>
           <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
             Tgl {{ template.day_of_month }} tiap bulan
@@ -27,7 +30,7 @@
 
       <button
         @click="$emit('delete', template.id)"
-        class="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+        class="opacity-60 sm:opacity-0 sm:group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
         title="Hapus Aturan"
       >
         <Trash2 class="w-4 h-4" />
@@ -56,15 +59,20 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Trash2 } from 'lucide-vue-next';
 import { formatIDR } from '../../utils/currency';
 import type { RecurringTemplate } from '../../types/database';
 
-defineProps<{
+const props = defineProps<{
   template: RecurringTemplate;
 }>();
 
 defineEmits<{
   (e: 'delete', id: string): void;
 }>();
+
+const displayCategory = computed(() => {
+  return props.template.category_name || props.template.category || 'Tagihan Rutin';
+});
 </script>

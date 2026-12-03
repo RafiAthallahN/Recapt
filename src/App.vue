@@ -1,5 +1,26 @@
 <template>
+  <div
+    v-if="dbError"
+    class="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6"
+  >
+    <div class="max-w-md w-full rounded-2xl bg-slate-900 border border-rose-500/40 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center space-x-3 text-rose-400">
+        <AlertTriangle class="w-6 h-6 shrink-0" />
+        <h2 class="text-lg font-bold">Gagal Membuka Database SQLite</h2>
+      </div>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Recapt menghentikan pemuatan agar data lama tidak tertimpa. Jika terjadi kegagalan migrasi, cadangan v1 tersimpan sebagai
+        <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-xs">recapt.db.v1.bak</code>
+        di direktori data aplikasi.
+      </p>
+      <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-rose-300 break-words">
+        {{ dbError }}
+      </div>
+    </div>
+  </div>
+
   <AppLayout
+    v-else
     v-model:active-tab="activeTab"
     @open-quick-add="isQuickAddOpen = true"
   >
@@ -34,6 +55,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+import { AlertTriangle } from 'lucide-vue-next';
 import AppLayout from './components/layout/AppLayout.vue';
 import DashboardView from './components/dashboard/DashboardView.vue';
 import TrackView from './components/transactions/TrackView.vue';
@@ -49,7 +71,7 @@ import type { TransactionType } from './types/database';
 const activeTab = ref<'dashboard' | 'track' | 'wishlist' | 'recurring'>('dashboard');
 const isQuickAddOpen = ref(false);
 
-const { initDatabase } = useDatabase();
+const { initDatabase, dbError } = useDatabase();
 const { addQuickTransaction } = useTransactions();
 const { checkAndGenerateRecurringTransactions } = useRecurring();
 const { triggerBackgroundSync } = useSync();
@@ -58,18 +80,20 @@ async function handleQuickAddSubmit(payload: {
   type: TransactionType;
   description: string;
   amount: number;
-  category?: string;
+  category?: string | null;
+  category_id?: string | null;
   date: string;
 }) {
   await addQuickTransaction(payload);
   isQuickAddOpen.value = false;
-  // Trigger background sync after transaction write
   triggerBackgroundSync();
 }
 
 onMounted(async () => {
   await initDatabase();
-  await checkAndGenerateRecurringTransactions();
-  triggerBackgroundSync();
+  if (!dbError.value) {
+    await checkAndGenerateRecurringTransactions();
+    triggerBackgroundSync();
+  }
 });
 </script>
