@@ -34,7 +34,7 @@ jobs:
             gh release create "$TAG" \
               --draft \
               --title "Recapt $TAG" \
-              --notes "See the assets below to download and install this version."
+              --generate-notes
           fi
 
   publish-android:
@@ -106,3 +106,4 @@ jobs:
           APK_DEST="Recapt_${VERSION}_universal.apk"
           cp "$APK_SRC" "$APK_DEST"
           gh release upload "$TAG" "$APK_DEST" --clobber
+          gh release edit "$TAG" --draft=false --latest
