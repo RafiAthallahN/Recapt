@@ -1,10 +1,10 @@
 <template>
-  <div class="rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+  <div class="receipt-paper receipt-grain rounded-xs p-5 space-y-4">
     <!-- Header -->
-    <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-strong)]">
       <div class="flex items-center space-x-2 min-w-0">
-        <Target class="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />
-        <h4 class="font-bold text-sm text-slate-900 dark:text-white truncate">
+        <Target class="w-4 h-4 text-[var(--ink-primary)] shrink-0" />
+        <h4 class="font-bold text-xs sm:text-sm uppercase tracking-[0.12em] text-[var(--ink-primary)] truncate">
           Budget & Target Bulanan
         </h4>
       </div>
@@ -12,87 +12,88 @@
       <button
         type="button"
         @click="$emit('openDrawer')"
-        class="inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0"
+        class="inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xs text-[11px] font-bold uppercase tracking-wider receipt-stamp hover:text-[var(--ink-primary)] transition-colors shrink-0 cursor-pointer"
       >
         <SlidersHorizontal class="w-3.5 h-3.5" />
-        <span>Kelola Kategori & Budget</span>
+        <span class="hidden sm:inline">Kelola Kategori & Budget</span>
+        <span class="sm:hidden">Kelola</span>
       </button>
     </div>
 
     <!-- Empty State -->
     <div v-if="visibleItems.length === 0" class="py-6 text-center space-y-2">
-      <p class="text-xs text-slate-400">
+      <p class="text-xs text-[var(--ink-muted)]">
         Belum ada pengeluaran, tabungan, atau budget kategori untuk {{ monthLabel }}.
       </p>
       <button
         type="button"
         @click="$emit('openDrawer')"
-        class="text-xs font-semibold text-slate-900 dark:text-white underline underline-offset-2"
+        class="text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)] underline underline-offset-4 cursor-pointer"
       >
         Atur Budget Sekarang
       </button>
     </div>
 
     <!-- Budget Progress Rows -->
-    <div v-else class="space-y-4">
+    <div v-else class="divide-y divide-dashed divide-[var(--border-rule)]">
       <div
         v-for="item in visibleItems"
         :key="item.category_id"
-        class="space-y-1.5"
+        class="py-3 first:pt-0 last:pb-0 space-y-1.5"
       >
         <div class="flex items-center justify-between gap-2 text-xs">
           <div class="flex items-center space-x-1.5 min-w-0">
-            <span class="font-semibold text-slate-800 dark:text-slate-200 truncate">
+            <span class="font-bold text-[var(--ink-primary)] truncate">
               {{ item.category_name }}
             </span>
             <span
-              class="px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0"
+              class="px-1.5 py-0.5 rounded-xs text-[9px] font-bold uppercase tracking-wider shrink-0"
               :class="
                 item.category_type === 'saving'
-                  ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                  ? 'bg-[var(--bg-saving-tint)] text-[var(--ink-saving)]'
+                  : 'bg-[var(--bg-paper-recessed)] text-[var(--ink-secondary)] border border-[var(--border-rule)]'
               "
             >
               {{ item.category_type === 'saving' ? 'Target' : 'Batas' }}
             </span>
             <span
               v-if="item.is_archived"
-              class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-400 shrink-0"
+              class="px-1.5 py-0.5 rounded-xs bg-[var(--bg-paper-recessed)] text-[9px] text-[var(--ink-muted)] uppercase shrink-0"
             >
               Arsip
             </span>
           </div>
 
-          <div class="flex items-center space-x-2 shrink-0">
-            <span class="font-bold text-slate-900 dark:text-white">
+          <div class="flex items-center space-x-1.5 shrink-0">
+            <span class="font-bold text-[var(--ink-primary)]">
               {{ formatIDR(item.actual_amount) }}
             </span>
-            <span v-if="item.budget_amount" class="text-slate-400">
+            <span v-if="item.budget_amount" class="text-[var(--ink-muted)]">
               / {{ formatIDR(item.budget_amount) }}
             </span>
             <button
               v-else
               type="button"
               @click="$emit('openDrawer', item.category_id)"
-              class="text-[11px] font-medium text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 underline underline-offset-2"
+              class="text-[10px] font-bold text-[var(--ink-muted)] hover:text-[var(--ink-primary)] underline underline-offset-2 cursor-pointer"
             >
-              Tanpa batas · Atur
+              Atur
             </button>
           </div>
         </div>
 
         <!-- Progress Bar (only when budgeted) -->
         <div v-if="item.budget_amount" class="space-y-1">
-          <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div class="w-full h-2 rounded-xs bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] overflow-hidden">
             <div
-              class="h-full rounded-full transition-all duration-300"
+              class="h-full transition-all duration-300"
               :class="getBarColorClass(item)"
               :style="{ width: `${Math.min(100, item.percentage ?? 0)}%` }"
             ></div>
           </div>
 
           <div class="flex items-center justify-between text-[11px]">
-            <span :class="getStatusTextClass(item)" class="font-semibold">
+            <span :class="getStatusTextClass(item)" class="font-bold">
               <template v-if="item.category_type === 'outcome'">
                 <template v-if="(item.percentage ?? 0) >= 100">
                   {{ item.percentage }}% · Melebihi {{ formatIDR(Math.max(0, item.delta ?? 0)) }}
@@ -147,22 +148,20 @@ const visibleItems = computed(() => {
 function getBarColorClass(item: CategoryBudgetProgress): string {
   const pct = item.percentage ?? 0;
   if (item.category_type === 'saving') {
-    return pct >= 100 ? 'bg-emerald-500' : 'bg-blue-500';
+    return pct >= 100 ? 'bg-[var(--ink-income)]' : 'bg-[var(--ink-saving)]';
   }
-  if (pct >= 100) return 'bg-rose-500';
-  if (pct >= 80) return 'bg-amber-500';
-  return 'bg-emerald-500';
+  if (pct >= 100) return 'bg-[var(--ink-outcome)]';
+  if (pct >= 80) return 'bg-[var(--ink-amber)]';
+  return 'bg-[var(--ink-income)]';
 }
 
 function getStatusTextClass(item: CategoryBudgetProgress): string {
   const pct = item.percentage ?? 0;
   if (item.category_type === 'saving') {
-    return pct >= 100
-      ? 'text-emerald-600 dark:text-emerald-400'
-      : 'text-blue-600 dark:text-blue-400';
+    return pct >= 100 ? 'text-[var(--ink-income)]' : 'text-[var(--ink-saving)]';
   }
-  if (pct >= 100) return 'text-rose-600 dark:text-rose-400';
-  if (pct >= 80) return 'text-amber-600 dark:text-amber-400';
-  return 'text-emerald-600 dark:text-emerald-400';
+  if (pct >= 100) return 'text-[var(--ink-outcome)]';
+  if (pct >= 80) return 'text-[var(--ink-amber)]';
+  return 'text-[var(--ink-income)]';
 }
 </script>

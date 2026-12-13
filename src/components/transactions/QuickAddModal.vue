@@ -2,18 +2,21 @@
   <Teleport to="body">
     <div
       v-if="isOpen"
-      class="fixed inset-0 z-50 flex items-end lg:items-center justify-center p-0 lg:p-4 bg-slate-950/60 backdrop-blur-xs transition-opacity duration-300"
+      class="fixed inset-0 z-50 flex items-end lg:items-center justify-center p-0 lg:p-4 bg-black/50 backdrop-blur-xs transition-opacity duration-300"
       @click.self="close"
     >
       <div
-        class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl lg:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 sm:p-6 space-y-4 sm:space-y-5 animate-in slide-in-from-bottom-6 lg:slide-in-from-bottom-2 duration-200 max-h-[88vh] overflow-y-auto"
+        class="w-full max-w-lg bg-[var(--bg-paper)] border border-[var(--border-rule)] shadow-2xl p-5 sm:p-6 space-y-4 sm:space-y-5 max-h-[88vh] overflow-y-auto rounded-t-sm lg:rounded-xs"
       >
         <!-- Header -->
-        <div class="flex items-center justify-between">
-          <h3 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Catat Transaksi</h3>
+        <div class="flex items-center justify-between pb-3 border-b border-[var(--border-strong)]">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold uppercase tracking-[0.14em] text-[var(--ink-primary)]">Catat Transaksi</h3>
+            <p class="text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">Slip Entri Baru</p>
+          </div>
           <button
             @click="close"
-            class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            class="p-2 rounded-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-paper-recessed)] transition-colors cursor-pointer"
           >
             <X class="w-5 h-5" />
           </button>
@@ -21,56 +24,56 @@
 
         <form @submit.prevent="submitForm" class="space-y-4">
           <!-- Type Selection Pills -->
-          <div class="grid grid-cols-3 gap-2 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl">
+          <div class="grid grid-cols-3 gap-1.5 p-1 bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] rounded-xs">
             <button
               type="button"
               @click="selectMainType('outcome')"
-              class="py-2 px-2 sm:px-3 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1 sm:space-x-1.5 transition-all"
-              :class="type === 'outcome' ? 'bg-rose-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+              class="py-2 px-2 sm:px-3 rounded-xs text-[11px] font-bold uppercase tracking-wider flex items-center justify-center space-x-1 transition-all cursor-pointer"
+              :class="type === 'outcome' ? 'bg-[var(--ink-outcome)] text-white' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'"
             >
-              <ArrowDownRight class="w-4 h-4 shrink-0" />
-              <span class="truncate">Pengeluaran</span>
+              <ArrowDownRight class="w-3.5 h-3.5 shrink-0" />
+              <span class="truncate">Keluar</span>
             </button>
 
             <button
               type="button"
               @click="selectMainType('income')"
-              class="py-2 px-2 sm:px-3 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1 sm:space-x-1.5 transition-all"
-              :class="type === 'income' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+              class="py-2 px-2 sm:px-3 rounded-xs text-[11px] font-bold uppercase tracking-wider flex items-center justify-center space-x-1 transition-all cursor-pointer"
+              :class="type === 'income' ? 'bg-[var(--ink-income)] text-white' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'"
             >
-              <ArrowUpRight class="w-4 h-4 shrink-0" />
-              <span class="truncate">Pemasukan</span>
+              <ArrowUpRight class="w-3.5 h-3.5 shrink-0" />
+              <span class="truncate">Masuk</span>
             </button>
 
             <button
               type="button"
               @click="selectMainType('saving')"
-              class="py-2 px-2 sm:px-3 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1 sm:space-x-1.5 transition-all"
-              :class="isSavingMode ? 'bg-blue-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
+              class="py-2 px-2 sm:px-3 rounded-xs text-[11px] font-bold uppercase tracking-wider flex items-center justify-center space-x-1 transition-all cursor-pointer"
+              :class="isSavingMode ? 'bg-[var(--ink-saving)] text-white' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'"
             >
-              <PiggyBank class="w-4 h-4 shrink-0" />
-              <span class="truncate">Tabungan</span>
+              <PiggyBank class="w-3.5 h-3.5 shrink-0" />
+              <span class="truncate">Tabung</span>
             </button>
           </div>
 
           <!-- Saving Sub-Toggle: Setor / Tarik -->
           <div
             v-if="isSavingMode"
-            class="grid grid-cols-2 gap-2 p-1 bg-blue-500/10 border border-blue-500/20 rounded-xl"
+            class="grid grid-cols-2 gap-1.5 p-1 bg-[var(--bg-saving-tint)] border border-[var(--border-rule)] rounded-xs"
           >
             <button
               type="button"
               @click="type = 'saving'"
-              class="py-1.5 px-3 rounded-lg text-xs font-semibold transition-all"
-              :class="type === 'saving' ? 'bg-blue-500 text-white shadow-xs' : 'text-blue-700 dark:text-blue-300'"
+              class="py-1.5 px-3 rounded-xs text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer"
+              :class="type === 'saving' ? 'bg-[var(--ink-saving)] text-white' : 'text-[var(--ink-saving)]'"
             >
               Setor Tabungan
             </button>
             <button
               type="button"
               @click="type = 'saving_withdrawal'"
-              class="py-1.5 px-3 rounded-lg text-xs font-semibold transition-all"
-              :class="type === 'saving_withdrawal' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-700 dark:text-amber-300'"
+              class="py-1.5 px-3 rounded-xs text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer"
+              :class="type === 'saving_withdrawal' ? 'bg-[var(--ink-amber)] text-white' : 'text-[var(--ink-amber)]'"
             >
               Tarik ke Cash
             </button>
@@ -78,9 +81,9 @@
 
           <!-- Massive Amount Input -->
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Jumlah (Rp)</label>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] mb-1">Jumlah (Rp)</label>
             <div class="relative">
-              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-slate-400">Rp</span>
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xl font-bold text-[var(--ink-muted)]">Rp</span>
               <input
                 ref="amountInputRef"
                 v-model.number="amount"
@@ -89,7 +92,7 @@
                 step="1"
                 placeholder="0"
                 required
-                class="w-full pl-14 pr-4 py-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-3xl font-extrabold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white transition-all"
+                class="w-full pl-12 pr-4 py-3 bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] rounded-xs text-2xl sm:text-3xl font-bold text-[var(--ink-primary)] focus:outline-none focus:border-[var(--border-strong)] transition-all"
               />
             </div>
 
@@ -98,50 +101,52 @@
               <button
                 type="button"
                 @click="appendZeros(1000)"
-                class="px-2.5 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md text-slate-700 dark:text-slate-300 transition-colors"
+                class="px-2.5 py-1 text-[11px] font-bold receipt-stamp rounded-xs hover:text-[var(--ink-primary)] transition-colors cursor-pointer"
               >
-                +000 (.000)
+                +000
               </button>
               <button
                 type="button"
                 @click="appendZeros(10000)"
-                class="px-2.5 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md text-slate-700 dark:text-slate-300 transition-colors"
+                class="px-2.5 py-1 text-[11px] font-bold receipt-stamp rounded-xs hover:text-[var(--ink-primary)] transition-colors cursor-pointer"
               >
                 +0.000
               </button>
               <button
                 type="button"
                 @click="amount = 50000"
-                class="px-2.5 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md text-slate-700 dark:text-slate-300 transition-colors"
+                class="px-2.5 py-1 text-[11px] font-bold receipt-stamp rounded-xs hover:text-[var(--ink-primary)] transition-colors cursor-pointer"
               >
                 50k
               </button>
               <button
                 type="button"
                 @click="amount = 100000"
-                class="px-2.5 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md text-slate-700 dark:text-slate-300 transition-colors"
+                class="px-2.5 py-1 text-[11px] font-bold receipt-stamp rounded-xs hover:text-[var(--ink-primary)] transition-colors cursor-pointer"
               >
                 100k
               </button>
             </div>
           </div>
 
+          <div class="receipt-spacer-dashed"></div>
+
           <!-- Description Input -->
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Keterangan</label>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] mb-1">Keterangan</label>
             <input
               v-model="description"
               type="text"
-              :placeholder="type === 'saving_withdrawal' ? 'Contoh: Tarik Dana Darurat' : 'Contoh: Makan Siang, Gaji, RDPU, Cicilan UKT'"
+              :placeholder="type === 'saving_withdrawal' ? 'Contoh: Tarik Dana Darurat' : 'Contoh: Makan Siang, Gaji, RDPU'"
               required
-              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white transition-all"
+              class="w-full px-3.5 py-2.5 bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] rounded-xs text-xs font-medium text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:outline-none focus:border-[var(--border-strong)] transition-all"
             />
           </div>
 
           <!-- Category Picker & Date -->
           <div class="space-y-3">
             <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] mb-1">
                 Kategori (Opsional)
               </label>
               <CategoryPicker
@@ -152,22 +157,22 @@
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Tanggal</label>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] mb-1">Tanggal</label>
               <input
                 v-model="date"
                 type="date"
                 required
-                class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white transition-all"
+                class="w-full px-3.5 py-2 bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] rounded-xs text-xs text-[var(--ink-primary)] focus:outline-none focus:border-[var(--border-strong)] transition-all"
               />
             </div>
           </div>
 
           <!-- Submit Button -->
-          <div class="pt-2">
+          <div class="pt-2 border-t border-dashed border-[var(--border-rule)]">
             <button
               type="submit"
               :disabled="!amount || amount <= 0 || !description"
-              class="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-white dark:text-slate-900 bg-slate-900 dark:bg-white hover:opacity-95 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none shadow-md transition-all flex items-center justify-center space-x-2"
+              class="w-full py-3 px-4 rounded-xs font-bold text-xs uppercase tracking-[0.12em] text-[var(--bg-paper)] bg-[var(--ink-primary)] hover:opacity-90 active:scale-[0.99] disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center justify-center space-x-2 cursor-pointer"
             >
               <Check class="w-4 h-4 stroke-[3]" />
               <span>Simpan Transaksi</span>

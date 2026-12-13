@@ -1,19 +1,20 @@
 <template>
   <div
     v-if="dbError"
-    class="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6"
+    class="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] flex items-center justify-center p-6"
   >
-    <div class="max-w-md w-full rounded-2xl bg-slate-900 border border-rose-500/40 p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center space-x-3 text-rose-400">
+    <div class="max-w-md w-full receipt-paper receipt-edge-top receipt-edge-bottom p-6 space-y-4">
+      <div class="flex items-center space-x-3 text-[var(--ink-outcome)]">
         <AlertTriangle class="w-6 h-6 shrink-0" />
-        <h2 class="text-lg font-bold">Gagal Membuka Database SQLite</h2>
+        <h2 class="text-base font-bold uppercase tracking-wider">Gagal Membuka Database SQLite</h2>
       </div>
-      <p class="text-sm text-slate-300 leading-relaxed">
+      <div class="receipt-spacer-dashed"></div>
+      <p class="text-xs text-[var(--ink-secondary)] leading-relaxed">
         Recapt menghentikan pemuatan agar data lama tidak tertimpa. Jika terjadi kegagalan migrasi, cadangan v1 tersimpan sebagai
-        <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-xs">recapt.db.v1.bak</code>
+        <code class="px-1.5 py-0.5 rounded-xs bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] text-[var(--ink-amber)] text-xs">recapt.db.v1.bak</code>
         di direktori data aplikasi.
       </p>
-      <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-rose-300 break-words">
+      <div class="p-3 rounded-xs bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] text-xs text-[var(--ink-outcome)] break-words">
         {{ dbError }}
       </div>
     </div>

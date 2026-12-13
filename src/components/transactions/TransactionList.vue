@@ -1,22 +1,22 @@
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4">
     <div
       v-for="[date, items] in groupedTransactions"
       :key="date"
-      class="space-y-2.5"
+      class="receipt-paper receipt-grain rounded-xs p-4 sm:p-5 space-y-2"
     >
       <!-- Date Header -->
-      <div class="flex items-center justify-between px-1">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      <div class="flex items-center justify-between pb-2 border-b border-[var(--border-strong)]">
+        <h3 class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ink-primary)]">
           {{ formatDateRelative(date) }}
         </h3>
-        <span class="text-xs text-slate-400 font-mono">
+        <span class="text-[11px] text-[var(--ink-muted)] font-bold">
           {{ formatDateShort(date) }}
         </span>
       </div>
 
-      <!-- Items Grid / List -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+      <!-- Receipt Line Items -->
+      <div class="divide-y divide-dashed divide-[var(--border-rule)]">
         <TransactionItem
           v-for="item in items"
           :key="item.id"

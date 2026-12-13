@@ -1,15 +1,15 @@
 <template>
   <div class="space-y-6">
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-dashed border-[var(--border-rule)]">
       <div>
-        <h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Wishlist & Budget</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400">Target barang impian vs sisa anggaran bersih</p>
+        <h2 class="text-xl sm:text-2xl font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)]">Wishlist & Budget</h2>
+        <p class="text-xs text-[var(--ink-secondary)]">Target barang impian vs sisa anggaran bersih</p>
       </div>
 
       <button
         @click="showAddModal = true"
-        class="inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm shadow-sm hover:opacity-95 active:scale-[0.98] transition-all"
+        class="inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xs bg-[var(--ink-primary)] text-[var(--bg-paper)] font-bold text-xs uppercase tracking-[0.1em] hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
       >
         <Plus class="w-4 h-4 stroke-[2.5]" />
         <span>Tambah Wishlist</span>
@@ -17,51 +17,56 @@
     </div>
 
     <!-- Leftover Budget Summary Card -->
-    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+    <div class="receipt-paper receipt-grain rounded-xs p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between pb-2.5 border-b border-[var(--border-strong)]">
+        <span class="text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
           Sisa Anggaran Setelah Wishlist
         </span>
         <span
-          class="px-2.5 py-1 rounded-full text-xs font-semibold"
+          class="px-2.5 py-0.5 rounded-xs text-[10px] font-bold uppercase tracking-wider border border-[var(--border-rule)]"
           :class="{
-            'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20': budgetFeasibility === 'affordable',
-            'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20': budgetFeasibility === 'tight',
-            'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20': budgetFeasibility === 'exceeded',
+            'bg-[var(--bg-income-tint)] text-[var(--ink-income)]': budgetFeasibility === 'affordable',
+            'bg-[var(--bg-amber-tint)] text-[var(--ink-amber)]': budgetFeasibility === 'tight',
+            'bg-[var(--bg-outcome-tint)] text-[var(--ink-outcome)]': budgetFeasibility === 'exceeded',
           }"
         >
-          {{ budgetFeasibility === 'affordable' ? 'Aman Dibelikan' : budgetFeasibility === 'tight' ? 'Perlu Hemat' : 'Melebihi Budget' }}
+          {{ budgetFeasibility === 'affordable' ? 'Aman' : budgetFeasibility === 'tight' ? 'Hemat' : 'Melebihi' }}
         </span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-        <div>
-          <span class="text-xs text-slate-400 block mb-0.5">Net Income</span>
-          <span class="text-lg font-bold text-slate-900 dark:text-white">{{ formatIDR(netIncome) }}</span>
+      <div class="space-y-2 text-xs sm:text-sm">
+        <div class="flex items-baseline">
+          <span class="uppercase tracking-wider text-[var(--ink-secondary)] shrink-0">Net Income</span>
+          <span class="receipt-leader"></span>
+          <span class="font-bold text-[var(--ink-primary)] shrink-0">{{ formatIDR(netIncome) }}</span>
         </div>
-        <div>
-          <span class="text-xs text-slate-400 block mb-0.5">Total Wishlist Belum Beli</span>
-          <span class="text-lg font-bold text-amber-600 dark:text-amber-400">- {{ formatIDR(totalUnboughtPrice) }}</span>
+        <div class="flex items-baseline">
+          <span class="uppercase tracking-wider text-[var(--ink-secondary)] shrink-0">Wishlist Belum Beli</span>
+          <span class="receipt-leader"></span>
+          <span class="font-bold text-[var(--ink-amber)] shrink-0">- {{ formatIDR(totalUnboughtPrice) }}</span>
         </div>
-        <div>
-          <span class="text-xs text-slate-400 block mb-0.5">Sisa Bersih</span>
-          <span
-            class="text-xl font-extrabold tracking-tight"
-            :class="leftoverBudget >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'"
-          >
-            {{ formatIDR(leftoverBudget) }}
-          </span>
-        </div>
+      </div>
+
+      <div class="receipt-spacer-dashed"></div>
+
+      <div class="flex items-baseline justify-between">
+        <span class="text-xs font-bold uppercase tracking-[0.14em] text-[var(--ink-primary)]">Sisa Bersih</span>
+        <span
+          class="text-lg sm:text-xl font-bold tracking-tight"
+          :class="leftoverBudget >= 0 ? 'text-[var(--ink-income)]' : 'text-[var(--ink-outcome)]'"
+        >
+          {{ formatIDR(leftoverBudget) }}
+        </span>
       </div>
     </div>
 
     <!-- Wishlist Items List -->
-    <div class="space-y-4">
-      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-        Daftar Barang Impian ({{ unboughtItems.length }})
+    <div class="space-y-3">
+      <h3 class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--ink-secondary)]">
+        -- Daftar Impian ({{ unboughtItems.length }}) --
       </h3>
 
-      <div v-if="unboughtItems.length === 0" class="p-8 text-center rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
+      <div v-if="unboughtItems.length === 0" class="receipt-paper receipt-grain rounded-xs p-8 text-center text-xs text-[var(--ink-muted)]">
         Belum ada barang di wishlist. Klik "+ Tambah Wishlist" untuk mencatat impianmu!
       </div>
 
@@ -77,9 +82,9 @@
     </div>
 
     <!-- Bought Items List (Completed) -->
-    <div v-if="boughtItems.length > 0" class="space-y-4 pt-4 border-t border-slate-200/80 dark:border-slate-800/80">
-      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
-        Sudah Dibeli ({{ boughtItems.length }})
+    <div v-if="boughtItems.length > 0" class="space-y-3 pt-4 border-t border-dashed border-[var(--border-rule)]">
+      <h3 class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+        -- Sudah Dibeli ({{ boughtItems.length }}) --
       </h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -95,50 +100,50 @@
 
     <!-- Add Wishlist Modal -->
     <Teleport to="body">
-      <div v-if="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs" @click.self="showAddModal = false">
-        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 max-h-[88vh] overflow-y-auto">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-slate-900 dark:text-white text-base">Tambah Item Wishlist</h3>
-            <button @click="showAddModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
+      <div v-if="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs" @click.self="showAddModal = false">
+        <div class="w-full max-w-md bg-[var(--bg-paper)] rounded-xs border border-[var(--border-rule)] shadow-2xl p-6 space-y-4 max-h-[88vh] overflow-y-auto">
+          <div class="flex items-center justify-between pb-3 border-b border-[var(--border-strong)]">
+            <h3 class="font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] text-sm">Tambah Item Wishlist</h3>
+            <button @click="showAddModal = false" class="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer">
               <X class="w-5 h-5" />
             </button>
           </div>
 
           <form @submit.prevent="handleAddItem" class="space-y-3">
             <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nama Barang</label>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] mb-1">Nama Barang</label>
               <input
                 v-model="newItemName"
                 type="text"
                 placeholder="Contoh: Sepatu Lari, Headphone"
                 required
-                class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm font-medium text-slate-900 dark:text-white"
+                class="w-full px-3.5 py-2 bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] rounded-xs text-xs font-medium text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:outline-none focus:border-[var(--border-strong)]"
               />
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Estimasi Harga (Rp)</label>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] mb-1">Estimasi Harga (Rp)</label>
               <input
                 v-model.number="newItemPrice"
                 type="number"
                 min="1"
                 placeholder="0"
                 required
-                class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm font-bold text-slate-900 dark:text-white"
+                class="w-full px-3.5 py-2 bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] rounded-xs text-xs font-bold text-[var(--ink-primary)] focus:outline-none focus:border-[var(--border-strong)]"
               />
             </div>
 
-            <div class="pt-2 flex items-center space-x-2">
+            <div class="pt-2 flex items-center space-x-2 border-t border-dashed border-[var(--border-rule)]">
               <button
                 type="button"
                 @click="showAddModal = false"
-                class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-400"
+                class="flex-1 py-2.5 rounded-xs border border-[var(--border-rule)] text-xs font-bold uppercase tracking-wider text-[var(--ink-secondary)] cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                class="flex-1 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold"
+                class="flex-1 py-2.5 rounded-xs bg-[var(--ink-primary)] text-[var(--bg-paper)] text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 Simpan
               </button>
@@ -150,28 +155,28 @@
 
     <!-- Confirmation Modal for Auto Transaction -->
     <Teleport to="body">
-      <div v-if="pendingBoughtItem" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 text-center">
-          <div class="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
-            <Gift class="w-6 h-6" />
+      <div v-if="pendingBoughtItem" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div class="w-full max-w-sm bg-[var(--bg-paper)] rounded-xs border border-[var(--border-rule)] shadow-2xl p-6 space-y-4 text-center">
+          <div class="w-11 h-11 rounded-xs bg-[var(--bg-income-tint)] text-[var(--ink-income)] border border-[var(--border-rule)] flex items-center justify-center mx-auto">
+            <Gift class="w-5 h-5" />
           </div>
-          <h3 class="font-bold text-slate-900 dark:text-white text-base">Tercatat Dibeli!</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">
+          <h3 class="font-bold uppercase tracking-wider text-[var(--ink-primary)] text-sm">Tercatat Dibeli!</h3>
+          <p class="text-xs text-[var(--ink-secondary)]">
             Apakah kamu ingin membuat transaksi pengeluaran otomatis sebesar <strong>{{ formatIDR(pendingBoughtItem.price) }}</strong> untuk {{ pendingBoughtItem.name }}?
           </p>
 
-          <div class="flex items-center space-x-2 pt-2">
+          <div class="flex items-center space-x-2 pt-2 border-t border-dashed border-[var(--border-rule)]">
             <button
               @click="confirmBought(false)"
-              class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-400"
+              class="flex-1 py-2.5 rounded-xs border border-[var(--border-rule)] text-[11px] font-bold uppercase text-[var(--ink-secondary)] cursor-pointer"
             >
               Hanya Tandai
             </button>
             <button
               @click="confirmBought(true)"
-              class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-white text-xs font-bold shadow-sm"
+              class="flex-1 py-2.5 rounded-xs bg-[var(--ink-income)] text-white text-[11px] font-bold uppercase cursor-pointer"
             >
-              + Catat Pengeluaran
+              + Catat Keluar
             </button>
           </div>
         </div>

@@ -1,15 +1,15 @@
 <template>
   <div class="space-y-6">
     <!-- Header -->
-    <div class="flex items-center justify-between">
+    <div class="flex items-center justify-between gap-3 pb-3 border-b border-dashed border-[var(--border-rule)]">
       <div>
-        <h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Dashboard</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400">Ringkasan kekayaan, budget & arus kas bulanan</p>
+        <h2 class="text-xl sm:text-2xl font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)]">Dashboard</h2>
+        <p class="text-xs text-[var(--ink-secondary)]">Ringkasan kekayaan, budget & arus kas bulanan</p>
       </div>
 
       <button
         @click="$emit('openQuickAdd')"
-        class="hidden sm:inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm shadow-sm hover:opacity-95 active:scale-[0.98] transition-all"
+        class="hidden sm:inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xs bg-[var(--ink-primary)] text-[var(--bg-paper)] font-bold text-xs uppercase tracking-[0.1em] hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer shrink-0"
       >
         <Plus class="w-4 h-4 stroke-[2.5]" />
         <span>Catat Transaksi</span>

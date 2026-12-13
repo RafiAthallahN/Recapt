@@ -1,36 +1,36 @@
 <template>
   <div
-    class="p-4 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 space-y-3 relative group"
-    :class="{ 'opacity-65': template.active === 0 }"
+    class="receipt-paper receipt-grain rounded-xs p-4 space-y-3 relative group"
+    :class="{ 'opacity-60': template.active === 0 }"
   >
     <div class="flex items-start justify-between">
       <div class="space-y-1">
         <div class="flex items-center flex-wrap gap-1.5">
           <span
-            class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide"
+            class="px-1.5 py-0.5 rounded-xs text-[9px] font-bold uppercase tracking-wider"
             :class="{
-              'bg-rose-500/10 text-rose-600 dark:text-rose-400': template.type === 'outcome',
-              'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400': template.type === 'income',
-              'bg-blue-500/10 text-blue-600 dark:text-blue-400': template.type === 'saving',
+              'bg-[var(--bg-outcome-tint)] text-[var(--ink-outcome)]': template.type === 'outcome',
+              'bg-[var(--bg-income-tint)] text-[var(--ink-income)]': template.type === 'income',
+              'bg-[var(--bg-saving-tint)] text-[var(--ink-saving)]': template.type === 'saving',
             }"
           >
-            {{ template.type === 'outcome' ? 'Pengeluaran' : template.type === 'income' ? 'Pemasukan' : 'Tabungan' }}
+            {{ template.type === 'outcome' ? 'Keluar' : template.type === 'income' ? 'Masuk' : 'Tabung' }}
           </span>
-          <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-medium text-slate-600 dark:text-slate-300">
+          <span class="px-1.5 py-0.5 rounded-xs receipt-stamp text-[9px] font-bold">
             {{ displayCategory }}
           </span>
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Tgl {{ template.day_of_month }} tiap bulan
+          <span class="text-[10px] font-bold text-[var(--ink-muted)] uppercase">
+            Tgl {{ template.day_of_month }}
           </span>
         </div>
-        <h4 class="font-bold text-sm text-slate-900 dark:text-white">
+        <h4 class="font-bold text-xs sm:text-sm text-[var(--ink-primary)]">
           {{ template.description }}
         </h4>
       </div>
 
       <button
         @click="$emit('delete', template.id)"
-        class="opacity-60 sm:opacity-0 sm:group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+        class="opacity-60 sm:opacity-0 sm:group-hover:opacity-100 p-1.5 rounded-xs text-[var(--ink-muted)] hover:text-[var(--ink-outcome)] hover:bg-[var(--bg-outcome-tint)] transition-all cursor-pointer"
         title="Hapus Aturan"
       >
         <Trash2 class="w-4 h-4" />
@@ -38,20 +38,20 @@
     </div>
 
     <!-- Price & Installment Progress -->
-    <div class="flex items-end justify-between pt-2 border-t border-slate-100 dark:border-slate-800/60">
+    <div class="flex items-end justify-between pt-2.5 border-t border-dashed border-[var(--border-rule)]">
       <div>
-        <span class="text-[11px] text-slate-400 block">Jumlah</span>
-        <span class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">
+        <span class="text-[10px] uppercase tracking-wider text-[var(--ink-muted)] block">Jumlah</span>
+        <span class="font-bold text-sm text-[var(--ink-primary)]">
           {{ formatIDR(template.amount) }}
         </span>
       </div>
 
       <div class="text-right">
-        <span v-if="template.total_installments" class="text-xs font-semibold text-amber-600 dark:text-amber-400">
+        <span v-if="template.total_installments" class="text-[11px] font-bold text-[var(--ink-amber)]">
           Cicilan: {{ template.installments_paid }}/{{ template.total_installments }}
         </span>
-        <span v-else class="text-xs font-medium text-slate-400">
-          Rutin Bulanan (Langganan)
+        <span v-else class="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+          Langganan
         </span>
       </div>
     </div>

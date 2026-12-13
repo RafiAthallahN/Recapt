@@ -1,39 +1,39 @@
 <template>
   <div class="space-y-4">
     <div class="flex items-center justify-between px-1">
-      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-        Analisis Arus Kas
+      <h3 class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--ink-secondary)]">
+        -- Analisis Arus Kas --
       </h3>
     </div>
 
     <!-- Row 1: Monthly Category Breakdown & Weekly Comparison -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <!-- Card 1: Monthly Expense Category Distribution (SQLite-backed) -->
-      <div class="rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-        <div class="flex items-center justify-between">
+      <div class="receipt-paper receipt-grain rounded-xs p-5 space-y-4">
+        <div class="flex items-center justify-between pb-2.5 border-b border-[var(--border-strong)]">
           <div class="flex items-center space-x-2">
-            <PieChart class="w-4 h-4 text-blue-500" />
-            <h4 class="font-bold text-sm text-slate-900 dark:text-white">Pengeluaran per Kategori</h4>
+            <PieChart class="w-4 h-4 text-[var(--ink-saving)]" />
+            <h4 class="font-bold text-xs uppercase tracking-[0.12em] text-[var(--ink-primary)]">Pengeluaran / Kategori</h4>
           </div>
-          <span class="text-[11px] text-slate-400 font-medium">{{ monthLabel }}</span>
+          <span class="text-[10px] text-[var(--ink-muted)] font-bold uppercase">{{ monthLabel }}</span>
         </div>
 
-        <div v-if="categoryBreakdown.length === 0" class="py-8 text-center text-xs text-slate-400">
+        <div v-if="categoryBreakdown.length === 0" class="py-8 text-center text-xs text-[var(--ink-muted)]">
           Belum ada pengeluaran pada {{ monthLabel }}
         </div>
 
         <div v-else class="space-y-3">
           <div v-for="cat in categoryBreakdown" :key="cat.name" class="space-y-1">
-            <div class="flex items-center justify-between text-xs font-medium gap-2">
-              <span class="text-slate-700 dark:text-slate-300 truncate">{{ cat.name }}</span>
-              <span class="font-bold text-slate-900 dark:text-white shrink-0">
+            <div class="flex items-center justify-between text-xs gap-2">
+              <span class="text-[var(--ink-secondary)] font-medium truncate">{{ cat.name }}</span>
+              <span class="font-bold text-[var(--ink-primary)] shrink-0">
                 {{ formatIDR(cat.total) }}
-                <span class="text-[11px] font-normal text-slate-400">({{ cat.percentage }}%)</span>
+                <span class="text-[10px] font-normal text-[var(--ink-muted)]">({{ cat.percentage }}%)</span>
               </span>
             </div>
-            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div class="w-full h-2 rounded-xs bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] overflow-hidden">
               <div
-                class="bg-slate-900 dark:bg-white h-full rounded-full transition-all"
+                class="bg-[var(--ink-primary)] h-full transition-all"
                 :style="{ width: `${cat.percentage}%` }"
               ></div>
             </div>
@@ -42,38 +42,38 @@
       </div>
 
       <!-- Card 2: Weekly Comparison (with saving included) -->
-      <div class="rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-        <div class="flex items-center justify-between">
+      <div class="receipt-paper receipt-grain rounded-xs p-5 space-y-4">
+        <div class="flex items-center justify-between pb-2.5 border-b border-[var(--border-strong)]">
           <div class="flex items-center space-x-2">
-            <TrendingUp class="w-4 h-4 text-emerald-500" />
-            <h4 class="font-bold text-sm text-slate-900 dark:text-white">Tren Mingguan</h4>
+            <TrendingUp class="w-4 h-4 text-[var(--ink-income)]" />
+            <h4 class="font-bold text-xs uppercase tracking-[0.12em] text-[var(--ink-primary)]">Tren Mingguan</h4>
           </div>
-          <span class="text-[11px] text-slate-400 font-medium">6 Minggu Terakhir</span>
+          <span class="text-[10px] text-[var(--ink-muted)] font-bold uppercase">6 Minggu</span>
         </div>
 
-        <div v-if="weeklyTotals.length === 0" class="py-8 text-center text-xs text-slate-400">
+        <div v-if="weeklyTotals.length === 0" class="py-8 text-center text-xs text-[var(--ink-muted)]">
           Belum ada data mingguan
         </div>
 
         <div v-else class="space-y-3">
           <div v-for="wt in weeklyTotals" :key="wt.week" class="space-y-1">
-            <div class="flex items-center justify-between text-xs font-medium gap-2">
-              <span class="text-slate-600 dark:text-slate-300 font-mono shrink-0">{{ wt.week }}</span>
-              <span class="text-slate-500 dark:text-slate-400 truncate text-[11px]">
-                In: {{ formatIDR(wt.income) }} · Save: {{ formatIDR(wt.saving) }} · Out: {{ formatIDR(wt.outcome) }}
+            <div class="flex items-center justify-between text-xs gap-2">
+              <span class="text-[var(--ink-primary)] font-bold shrink-0">{{ wt.week }}</span>
+              <span class="text-[var(--ink-muted)] truncate text-[10px]">
+                In: {{ formatIDR(wt.income) }} · Sav: {{ formatIDR(wt.saving) }} · Out: {{ formatIDR(wt.outcome) }}
               </span>
             </div>
-            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
+            <div class="w-full h-2 rounded-xs bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] overflow-hidden flex">
               <div
-                class="bg-emerald-500 h-full transition-all"
+                class="bg-[var(--ink-income)] h-full transition-all"
                 :style="{ width: `${getPercentage(wt.income, wt.income + wt.saving + wt.outcome)}%` }"
               ></div>
               <div
-                class="bg-blue-500 h-full transition-all"
+                class="bg-[var(--ink-saving)] h-full transition-all"
                 :style="{ width: `${getPercentage(wt.saving, wt.income + wt.saving + wt.outcome)}%` }"
               ></div>
               <div
-                class="bg-rose-500 h-full transition-all"
+                class="bg-[var(--ink-outcome)] h-full transition-all"
                 :style="{ width: `${getPercentage(wt.outcome, wt.income + wt.saving + wt.outcome)}%` }"
               ></div>
             </div>

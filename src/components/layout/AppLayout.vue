@@ -1,43 +1,47 @@
 <template>
-  <div class="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-300 font-sans">
-    <!-- Desktop Sidebar -->
-    <SidebarNav
-      :active-tab="activeTab"
-      :is-dark="isDark"
-      @update:active-tab="$emit('update:activeTab', $event)"
-      @open-quick-add="$emit('openQuickAdd')"
-      @toggle-dark="toggleDarkMode"
-    />
-
-    <!-- Mobile Header -->
-    <header class="lg:hidden sticky top-0 z-30 px-4 py-3 bg-slate-100/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/60 dark:border-slate-800/60 flex items-center justify-between">
-      <div class="flex items-center space-x-2.5">
-        <div class="w-7 h-7 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center font-bold text-sm">
-          R
+  <div class="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-200 font-mono">
+    <!-- Top Receipt Header -->
+    <header class="sticky top-0 z-30 bg-[var(--bg-paper)]/95 backdrop-blur-sm border-b border-dashed border-[var(--border-rule)]">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-xs bg-[var(--ink-primary)] text-[var(--bg-paper)] flex items-center justify-center font-bold text-base">
+            R
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="font-bold text-sm tracking-[0.18em] uppercase text-[var(--ink-primary)]">recapt</span>
+              <span class="hidden sm:inline text-[10px] text-[var(--ink-muted)] uppercase tracking-[0.12em]">· Personal Ledger</span>
+            </div>
+          </div>
         </div>
-        <span class="font-bold text-base tracking-tight text-slate-900 dark:text-white">recapt</span>
-      </div>
 
-      <div class="flex items-center space-x-2">
-        <button
-          @click="toggleDarkMode"
-          class="p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-slate-200/50 dark:bg-slate-900 transition-colors"
-          aria-label="Toggle Dark Mode"
-        >
-          <Sun v-if="isDark" class="w-4 h-4" />
-          <Moon v-else class="w-4 h-4" />
-        </button>
+        <div class="flex items-center space-x-3">
+          <div class="hidden sm:flex items-center space-x-2 px-2.5 py-1 rounded-xs bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] text-[10px] text-[var(--ink-secondary)] uppercase tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--ink-income)] inline-block"></span>
+            <span>SQLite Local</span>
+          </div>
+
+          <button
+            @click="toggleDarkMode"
+            class="p-2 rounded-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] transition-colors cursor-pointer"
+            :title="isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+            aria-label="Toggle Dark Mode"
+          >
+            <Sun v-if="isDark" class="w-4 h-4" />
+            <Moon v-else class="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </header>
 
     <!-- Main Content Area -->
-    <main class="lg:pl-64 min-h-screen pb-28 lg:pb-12 pt-4 lg:pt-8 px-4 sm:px-6 lg:px-8">
+    <main class="min-h-screen pb-28 sm:pb-32 pt-4 sm:pt-6 lg:pt-8 px-4 sm:px-6 lg:px-8">
       <div class="max-w-5xl mx-auto">
         <slot />
       </div>
     </main>
 
-    <!-- Mobile Bottom Navigation -->
+    <!-- Floating Pill Navigation -->
     <BottomNav
       :active-tab="activeTab"
       @update:active-tab="$emit('update:activeTab', $event)"
@@ -49,7 +53,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { Sun, Moon } from 'lucide-vue-next';
-import SidebarNav from './SidebarNav.vue';
 import BottomNav from './BottomNav.vue';
 
 defineProps<{

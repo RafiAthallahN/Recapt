@@ -1,43 +1,43 @@
 <template>
   <div class="space-y-6">
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-dashed border-[var(--border-rule)]">
       <div>
-        <h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Tagihan & Cicilan Rutin</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400">Kelola auto-debit, UKT, dan langganan bulanan</p>
+        <h2 class="text-xl sm:text-2xl font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)]">Tagihan & Cicilan</h2>
+        <p class="text-xs text-[var(--ink-secondary)]">Kelola auto-debit, UKT, dan langganan bulanan</p>
       </div>
 
       <button
         @click="showAddModal = true"
-        class="inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm shadow-sm hover:opacity-95 active:scale-[0.98] transition-all"
+        class="inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xs bg-[var(--ink-primary)] text-[var(--bg-paper)] font-bold text-xs uppercase tracking-[0.1em] hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
       >
         <Plus class="w-4 h-4 stroke-[2.5]" />
-        <span>Tambah Tagihan Rutin</span>
+        <span>Tambah Tagihan</span>
       </button>
     </div>
 
     <!-- Monthly Commitment Summary Card -->
-    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+    <div class="receipt-paper receipt-grain rounded-xs p-5 sm:p-6 flex items-center justify-between">
       <div class="space-y-1">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Total Komitmen Tagihan Rutin Bulanan
+        <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ink-secondary)] block">
+          Total Komitmen Bulanan
         </span>
-        <h3 class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 tracking-tight">
+        <h3 class="text-2xl font-bold text-[var(--ink-amber)] tracking-tight">
           {{ formatIDR(totalMonthlyCommitments) }}
         </h3>
       </div>
-      <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
-        <Repeat class="w-6 h-6" />
+      <div class="w-11 h-11 rounded-xs bg-[var(--bg-amber-tint)] border border-[var(--border-rule)] text-[var(--ink-amber)] flex items-center justify-center shrink-0">
+        <Repeat class="w-5 h-5" />
       </div>
     </div>
 
     <!-- Active Templates List -->
-    <div class="space-y-4">
-      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-        Aturan Rutin Aktif ({{ activeTemplates.length }})
+    <div class="space-y-3">
+      <h3 class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--ink-secondary)]">
+        -- Aturan Rutin Aktif ({{ activeTemplates.length }}) --
       </h3>
 
-      <div v-if="activeTemplates.length === 0" class="p-8 text-center rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs text-slate-400">
+      <div v-if="activeTemplates.length === 0" class="receipt-paper receipt-grain rounded-xs p-8 text-center text-xs text-[var(--ink-muted)]">
         Belum ada tagihan atau cicilan rutin. Tambahkan seperti Cicilan UKT, PayLater, atau Subscriptions!
       </div>
 
@@ -52,9 +52,9 @@
     </div>
 
     <!-- Completed / Inactive Templates -->
-    <div v-if="inactiveTemplates.length > 0" class="space-y-4 pt-4 border-t border-slate-200/80 dark:border-slate-800/80">
-      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
-        Selesai / Lunas ({{ inactiveTemplates.length }})
+    <div v-if="inactiveTemplates.length > 0" class="space-y-3 pt-4 border-t border-dashed border-[var(--border-rule)]">
+      <h3 class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+        -- Selesai / Lunas ({{ inactiveTemplates.length }}) --
       </h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -69,60 +69,60 @@
 
     <!-- Add Modal -->
     <Teleport to="body">
-      <div v-if="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs" @click.self="showAddModal = false">
-        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 max-h-[88vh] overflow-y-auto">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-slate-900 dark:text-white text-base">Tambah Tagihan Rutin</h3>
-            <button @click="showAddModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
+      <div v-if="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs" @click.self="showAddModal = false">
+        <div class="w-full max-w-md bg-[var(--bg-paper)] rounded-xs border border-[var(--border-rule)] shadow-2xl p-6 space-y-4 max-h-[88vh] overflow-y-auto">
+          <div class="flex items-center justify-between pb-3 border-b border-[var(--border-strong)]">
+            <h3 class="font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] text-sm">Tambah Tagihan Rutin</h3>
+            <button @click="showAddModal = false" class="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer">
               <X class="w-5 h-5" />
             </button>
           </div>
 
           <form @submit.prevent="handleCreateTemplate" class="space-y-3">
             <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Keterangan / Tagihan</label>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] mb-1">Keterangan / Tagihan</label>
               <input
                 v-model="description"
                 type="text"
                 placeholder="Contoh: Cicilan UKT, Google One, Kos"
                 required
-                class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm font-medium text-slate-900 dark:text-white"
+                class="w-full px-3.5 py-2 bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] rounded-xs text-xs font-medium text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:outline-none focus:border-[var(--border-strong)]"
               />
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Jumlah (Rp)</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] mb-1">Jumlah (Rp)</label>
                 <input
                   v-model.number="amount"
                   type="number"
                   min="1"
                   placeholder="0"
                   required
-                  class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm font-bold text-slate-900 dark:text-white"
+                  class="w-full px-3.5 py-2 bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] rounded-xs text-xs font-bold text-[var(--ink-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                 />
               </div>
 
               <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Jatuh Tempo (Tgl 1-31)</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] mb-1">Tgl Jatuh Tempo</label>
                 <input
                   v-model.number="dayOfMonth"
                   type="number"
                   min="1"
                   max="31"
                   required
-                  class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm font-bold text-slate-900 dark:text-white"
+                  class="w-full px-3.5 py-2 bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] rounded-xs text-xs font-bold text-[var(--ink-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                 />
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Jenis Transaksi</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] mb-1">Jenis</label>
                 <select
                   v-model="type"
                   @change="categoryId = null; categoryName = null"
-                  class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm font-medium text-slate-900 dark:text-white"
+                  class="w-full px-3.5 py-2 bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] rounded-xs text-xs font-medium text-[var(--ink-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                 >
                   <option value="outcome">Pengeluaran</option>
                   <option value="income">Pemasukan</option>
@@ -131,19 +131,19 @@
               </div>
 
               <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Total Cicilan (Opsional)</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] mb-1">Total Cicilan</label>
                 <input
                   v-model.number="totalInstallments"
                   type="number"
                   min="1"
-                  placeholder="Kosongkan jika langganan"
-                  class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400"
+                  placeholder="Langganan"
+                  class="w-full px-3.5 py-2 bg-[var(--bg-paper-recessed)] border border-[var(--border-rule)] rounded-xs text-xs text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:outline-none focus:border-[var(--border-strong)]"
                 />
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Kategori (Opsional)</label>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] mb-1">Kategori (Opsional)</label>
               <CategoryPicker
                 v-model="categoryId"
                 :category-type="type"
@@ -151,17 +151,17 @@
               />
             </div>
 
-            <div class="pt-2 flex items-center space-x-2">
+            <div class="pt-2 flex items-center space-x-2 border-t border-dashed border-[var(--border-rule)]">
               <button
                 type="button"
                 @click="showAddModal = false"
-                class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-400"
+                class="flex-1 py-2.5 rounded-xs border border-[var(--border-rule)] text-xs font-bold uppercase tracking-wider text-[var(--ink-secondary)] cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                class="flex-1 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold"
+                class="flex-1 py-2.5 rounded-xs bg-[var(--ink-primary)] text-[var(--bg-paper)] text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 Simpan
               </button>

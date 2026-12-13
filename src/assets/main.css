@@ -2,22 +2,178 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 @layer base {
   :root {
-    --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --bg-canvas: #E7E0CE;
+    --bg-paper: #F4EFE2;
+    --bg-paper-elevated: #FAF6EC;
+    --bg-paper-recessed: #EAE2D0;
+
+    --ink-primary: #2B2620;
+    --ink-secondary: #5E5549;
+    --ink-muted: #8C8273;
+
+    --border-rule: #C9BFA8;
+    --border-strong: #2B2620;
+
+    --ink-income: #2E6F40;
+    --ink-outcome: #B33A3A;
+    --ink-saving: #2B5B84;
+    --ink-amber: #B06E20;
+
+    --bg-income-tint: rgba(46, 111, 64, 0.10);
+    --bg-outcome-tint: rgba(179, 58, 58, 0.10);
+    --bg-saving-tint: rgba(43, 91, 132, 0.10);
+    --bg-amber-tint: rgba(176, 110, 32, 0.12);
+
+    --shadow-paper: 0 1px 2px rgba(43, 38, 32, 0.08), 0 8px 20px -10px rgba(43, 38, 32, 0.14);
+  }
+
+  html.dark {
+    --bg-canvas: #141210;
+    --bg-paper: #1E1B18;
+    --bg-paper-elevated: #27231F;
+    --bg-paper-recessed: #171411;
+
+    --ink-primary: #EFE8D6;
+    --ink-secondary: #B0A695;
+    --ink-muted: #786F62;
+
+    --border-rule: #38322B;
+    --border-strong: #EFE8D6;
+
+    --ink-income: #62B878;
+    --ink-outcome: #E06C6C;
+    --ink-saving: #6EA2CE;
+    --ink-amber: #E09D4F;
+
+    --bg-income-tint: rgba(98, 184, 120, 0.13);
+    --bg-outcome-tint: rgba(224, 108, 108, 0.13);
+    --bg-saving-tint: rgba(110, 162, 206, 0.13);
+    --bg-amber-tint: rgba(224, 157, 79, 0.14);
+
+    --shadow-paper: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 24px -10px rgba(0, 0, 0, 0.55);
   }
 
   body {
-    font-family: var(--font-sans);
-    @apply bg-slate-100 text-slate-900 antialiased selection:bg-slate-300 selection:text-slate-900 transition-colors duration-300;
+    font-family: var(--font-mono);
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 250ms ease, color 250ms ease;
   }
 
-  html.dark body {
-    @apply bg-slate-950 text-white selection:bg-slate-700 selection:text-white;
+  body ::selection {
+    background-color: var(--ink-primary);
+    color: var(--bg-paper);
   }
 }
 
-/* Custom scrollbar styling for ledger and snap carousels */
+/* Core Receipt Surfaces */
+.receipt-paper {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-rule);
+  box-shadow: var(--shadow-paper);
+  position: relative;
+}
+
+.receipt-paper-elevated {
+  background-color: var(--bg-paper-elevated);
+  border: 1px solid var(--border-rule);
+  box-shadow: var(--shadow-paper);
+}
+
+.receipt-well {
+  background-color: var(--bg-paper-recessed);
+  border: 1px solid var(--border-rule);
+}
+
+/* Tactile Paper Grain Overlay */
+.receipt-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: radial-gradient(var(--ink-primary) 0.5px, transparent 0.5px);
+  background-size: 6px 6px;
+}
+
+/* Serrated Zigzag Receipt Edges */
+.receipt-edge-top,
+.receipt-edge-bottom {
+  position: relative;
+}
+
+.receipt-edge-top::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: -1px;
+  right: -1px;
+  height: 6px;
+  background:
+    linear-gradient(-45deg, var(--bg-paper) 4px, transparent 0) 0 4px / 8px 6px repeat-x,
+    linear-gradient(45deg, var(--bg-paper) 4px, transparent 0) 0 4px / 8px 6px repeat-x;
+  pointer-events: none;
+}
+
+.receipt-edge-bottom::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: -1px;
+  right: -1px;
+  height: 6px;
+  background:
+    linear-gradient(-135deg, var(--bg-paper) 4px, transparent 0) 0 0 / 8px 6px repeat-x,
+    linear-gradient(135deg, var(--bg-paper) 4px, transparent 0) 0 0 / 8px 6px repeat-x;
+  pointer-events: none;
+}
+
+/* Receipt Spacers & Dividers */
+.receipt-spacer-solid {
+  border-top: 1px solid var(--border-strong);
+}
+
+.receipt-spacer-dashed {
+  border-top: 1px dashed var(--border-rule);
+}
+
+.receipt-spacer-dotted {
+  border-top: 2px dotted var(--border-rule);
+}
+
+.receipt-spacer-double {
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+  height: 4px;
+}
+
+/* Dotted Leader Line between Label and Amount */
+.receipt-leader {
+  flex: 1 1 auto;
+  min-width: 12px;
+  border-bottom: 1.5px dotted var(--border-rule);
+  margin: 0 0.5rem 0.25rem;
+}
+
+/* Stamp Badge */
+.receipt-stamp {
+  border: 1px solid var(--border-rule);
+  background-color: var(--bg-paper-recessed);
+  color: var(--ink-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -28,9 +184,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 dark:bg-slate-700 rounded-full;
+  background-color: var(--border-rule);
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-400 dark:bg-slate-600;
+  background-color: var(--ink-muted);
 }

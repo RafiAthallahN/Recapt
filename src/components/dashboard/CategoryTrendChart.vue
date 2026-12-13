@@ -1,14 +1,14 @@
 <template>
-  <div class="rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-    <div class="flex items-center justify-between gap-2">
+  <div class="receipt-paper receipt-grain rounded-xs p-5 space-y-4">
+    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-strong)]">
       <div class="flex items-center space-x-2">
-        <Activity class="w-4 h-4 text-blue-500 shrink-0" />
-        <h4 class="font-bold text-sm text-slate-900 dark:text-white">Tren Kategori (6 Bulan)</h4>
+        <Activity class="w-4 h-4 text-[var(--ink-saving)] shrink-0" />
+        <h4 class="font-bold text-xs uppercase tracking-[0.12em] text-[var(--ink-primary)]">Tren Kategori (6 Bln)</h4>
       </div>
-      <span class="text-[11px] text-slate-400 font-medium">Pengeluaran</span>
+      <span class="text-[10px] text-[var(--ink-muted)] font-bold uppercase">Pengeluaran</span>
     </div>
 
-    <div v-if="series.length === 0" class="py-10 text-center text-xs text-slate-400">
+    <div v-if="series.length === 0" class="py-10 text-center text-xs text-[var(--ink-muted)]">
       Belum ada data kategori pada jendela 6 bulan ini.
     </div>
 
@@ -20,15 +20,15 @@
           :key="s.category_id"
           type="button"
           @click="toggleCategory(s.category_id)"
-          class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition-all shrink-0 flex items-center space-x-1.5"
+          class="px-2.5 py-1 rounded-xs text-[10px] font-bold uppercase tracking-wider whitespace-nowrap border transition-all shrink-0 flex items-center space-x-1.5 cursor-pointer"
           :class="
             selectedIds.includes(s.category_id)
-              ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+              ? 'bg-[var(--ink-primary)] text-[var(--bg-paper)] border-[var(--ink-primary)]'
+              : 'bg-[var(--bg-paper-recessed)] text-[var(--ink-secondary)] border-[var(--border-rule)]'
           "
         >
           <span
-            class="w-2 h-2 rounded-full inline-block"
+            class="w-2 h-2 rounded-xs inline-block"
             :style="{ backgroundColor: lineColor(idx) }"
           ></span>
           <span>{{ s.category_name }}</span>
@@ -42,16 +42,16 @@
         role="img"
         aria-label="Grafik tren kategori 6 bulan"
       >
-        <line x1="16" y1="20" x2="344" y2="20" class="stroke-slate-100 dark:stroke-slate-800" stroke-width="1" />
-        <line x1="16" y1="70" x2="344" y2="70" class="stroke-slate-100 dark:stroke-slate-800" stroke-width="1" />
-        <line x1="16" y1="120" x2="344" y2="120" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1" />
+        <line x1="16" y1="20" x2="344" y2="20" stroke="var(--border-rule)" stroke-dasharray="3 3" stroke-width="1" />
+        <line x1="16" y1="70" x2="344" y2="70" stroke="var(--border-rule)" stroke-dasharray="3 3" stroke-width="1" />
+        <line x1="16" y1="120" x2="344" y2="120" stroke="var(--border-strong)" stroke-width="1" />
 
         <!-- Selected Lines -->
         <g v-for="s in activeSeries" :key="s.category_id">
           <polyline
             fill="none"
             :stroke="colorForSeries(s.category_id)"
-            stroke-width="2.5"
+            stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
             :points="polylinePoints(s.points)"
@@ -86,12 +86,8 @@
             :x="pointX(mIdx, monthLabels.length)"
             y="138"
             text-anchor="middle"
-            class="text-[10px] font-semibold"
-            :class="
-              selectedPointIdx === mIdx
-                ? 'fill-slate-900 dark:fill-white'
-                : 'fill-slate-400 dark:fill-slate-500'
-            "
+            class="text-[10px] font-bold uppercase"
+            :fill="selectedPointIdx === mIdx ? 'var(--ink-primary)' : 'var(--ink-muted)'"
           >
             {{ m.short }}
           </text>
@@ -101,9 +97,9 @@
       <!-- Touch-First Point Summary Readout -->
       <div
         v-if="selectedMonthLabel"
-        class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-1.5"
+        class="p-3 rounded-xs receipt-well space-y-1.5"
       >
-        <div class="text-xs font-bold text-slate-900 dark:text-white">
+        <div class="text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)] pb-1 border-b border-dashed border-[var(--border-rule)]">
           {{ selectedMonthLabel }}
         </div>
         <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
@@ -113,11 +109,11 @@
             class="flex items-center space-x-1.5"
           >
             <span
-              class="w-2 h-2 rounded-full inline-block"
+              class="w-2 h-2 rounded-xs inline-block"
               :style="{ backgroundColor: colorForSeries(s.category_id) }"
             ></span>
-            <span class="text-slate-600 dark:text-slate-300">{{ s.category_name }}:</span>
-            <span class="font-bold text-slate-900 dark:text-white">
+            <span class="text-[var(--ink-secondary)]">{{ s.category_name }}:</span>
+            <span class="font-bold text-[var(--ink-primary)]">
               {{ formatIDR(s.points[selectedPointIdx]?.total ?? 0) }}
             </span>
           </div>
@@ -134,7 +130,7 @@ import { formatIDR } from '../../utils/currency';
 import { formatMonthLabel } from '../../utils/date';
 import type { CategoryMonthlySeries } from '../../types/database';
 
-const PALETTE = ['#3b82f6', '#f43f5e', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4'];
+const PALETTE = ['#2B5B84', '#B33A3A', '#2E6F40', '#B06E20', '#6E4A7E', '#3A7D7C'];
 
 const props = defineProps<{
   series: CategoryMonthlySeries[];

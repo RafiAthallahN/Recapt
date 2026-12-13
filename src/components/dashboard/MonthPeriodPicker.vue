@@ -1,9 +1,9 @@
 <template>
   <div class="flex items-center justify-between gap-2 px-1">
     <div class="flex items-center space-x-2">
-      <Calendar class="w-4 h-4 text-slate-400 shrink-0" />
-      <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-        Periode Bulanan
+      <Calendar class="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
+      <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
+        Periode
       </span>
     </div>
 
@@ -12,29 +12,29 @@
         v-if="!isCurrentMonth"
         type="button"
         @click="$emit('reset')"
-        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+        class="px-2.5 py-1 rounded-xs text-[10px] font-bold uppercase tracking-wider receipt-stamp hover:text-[var(--ink-primary)] transition-colors cursor-pointer"
       >
         Bulan Ini
       </button>
 
-      <div class="inline-flex items-center rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-0.5 shadow-2xs">
+      <div class="inline-flex items-center rounded-xs bg-[var(--bg-paper)] border border-[var(--border-rule)] p-0.5">
         <button
           type="button"
           @click="$emit('step', -1)"
-          class="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          class="p-1.5 rounded-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-paper-recessed)] transition-colors cursor-pointer"
           aria-label="Bulan sebelumnya"
         >
           <ChevronLeft class="w-4 h-4" />
         </button>
 
-        <span class="px-2.5 sm:px-3 text-xs sm:text-sm font-bold text-slate-900 dark:text-white min-w-[96px] text-center">
+        <span class="px-2.5 sm:px-3 text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)] min-w-[96px] text-center">
           {{ label }}
         </span>
 
         <button
           type="button"
           @click="$emit('step', 1)"
-          class="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          class="p-1.5 rounded-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-paper-recessed)] transition-colors cursor-pointer"
           aria-label="Bulan berikutnya"
         >
           <ChevronRight class="w-4 h-4" />

@@ -1,27 +1,27 @@
 <template>
-  <div class="rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-    <div class="flex items-center justify-between gap-2">
+  <div class="receipt-paper receipt-grain rounded-xs p-5 space-y-4">
+    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-strong)]">
       <div class="flex items-center space-x-2">
-        <BarChart3 class="w-4 h-4 text-emerald-500 shrink-0" />
-        <h4 class="font-bold text-sm text-slate-900 dark:text-white">Arus Kas 6 Bulan</h4>
+        <BarChart3 class="w-4 h-4 text-[var(--ink-income)] shrink-0" />
+        <h4 class="font-bold text-xs uppercase tracking-[0.12em] text-[var(--ink-primary)]">Arus Kas 6 Bulan</h4>
       </div>
-      <div class="flex items-center space-x-2.5 text-[10px] font-semibold">
-        <span class="flex items-center space-x-1 text-emerald-600 dark:text-emerald-400">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-          <span>Masuk</span>
+      <div class="flex items-center space-x-2.5 text-[10px] font-bold uppercase">
+        <span class="flex items-center space-x-1 text-[var(--ink-income)]">
+          <span class="w-2 h-2 rounded-xs bg-[var(--ink-income)] inline-block"></span>
+          <span>In</span>
         </span>
-        <span class="flex items-center space-x-1 text-blue-600 dark:text-blue-400">
-          <span class="w-2 h-2 rounded-full bg-blue-500 inline-block"></span>
-          <span>Tabung</span>
+        <span class="flex items-center space-x-1 text-[var(--ink-saving)]">
+          <span class="w-2 h-2 rounded-xs bg-[var(--ink-saving)] inline-block"></span>
+          <span>Sav</span>
         </span>
-        <span class="flex items-center space-x-1 text-rose-600 dark:text-rose-400">
-          <span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span>
-          <span>Keluar</span>
+        <span class="flex items-center space-x-1 text-[var(--ink-outcome)]">
+          <span class="w-2 h-2 rounded-xs bg-[var(--ink-outcome)] inline-block"></span>
+          <span>Out</span>
         </span>
       </div>
     </div>
 
-    <div v-if="!hasAnyData" class="py-10 text-center text-xs text-slate-400">
+    <div v-if="!hasAnyData" class="py-10 text-center text-xs text-[var(--ink-muted)]">
       Belum ada data transaksi pada jendela 6 bulan ini.
     </div>
 
@@ -33,10 +33,10 @@
         role="img"
         aria-label="Grafik arus kas 6 bulan"
       >
-        <!-- Subtle horizontal grid lines -->
-        <line x1="0" y1="20" x2="360" y2="20" class="stroke-slate-100 dark:stroke-slate-800" stroke-width="1" />
-        <line x1="0" y1="75" x2="360" y2="75" class="stroke-slate-100 dark:stroke-slate-800" stroke-width="1" />
-        <line x1="0" y1="130" x2="360" y2="130" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1" />
+        <!-- Subtle horizontal dashed grid lines -->
+        <line x1="0" y1="20" x2="360" y2="20" stroke="var(--border-rule)" stroke-dasharray="3 3" stroke-width="1" />
+        <line x1="0" y1="75" x2="360" y2="75" stroke="var(--border-rule)" stroke-dasharray="3 3" stroke-width="1" />
+        <line x1="0" y1="130" x2="360" y2="130" stroke="var(--border-strong)" stroke-width="1" />
 
         <g
           v-for="(item, idx) in items"
@@ -50,12 +50,8 @@
             y="8"
             width="52"
             height="144"
-            rx="8"
-            :class="
-              activeMonth?.month === item.month
-                ? 'fill-slate-100 dark:fill-slate-800/80'
-                : 'fill-transparent hover:fill-slate-50 dark:hover:fill-slate-800/40'
-            "
+            rx="2"
+            :fill="activeMonth?.month === item.month ? 'var(--bg-paper-recessed)' : 'transparent'"
           />
 
           <!-- Income Bar -->
@@ -64,8 +60,9 @@
             :y="barY(item.income)"
             width="10"
             :height="barHeight(item.income)"
-            rx="3"
-            class="fill-emerald-500 transition-all duration-300"
+            rx="1"
+            fill="var(--ink-income)"
+            class="transition-all duration-300"
           />
           <!-- Saving Bar (gross) -->
           <rect
@@ -73,8 +70,9 @@
             :y="barY(item.saving)"
             width="10"
             :height="barHeight(item.saving)"
-            rx="3"
-            class="fill-blue-500 transition-all duration-300"
+            rx="1"
+            fill="var(--ink-saving)"
+            class="transition-all duration-300"
           />
           <!-- Outcome Bar -->
           <rect
@@ -82,8 +80,9 @@
             :y="barY(item.outcome)"
             width="10"
             :height="barHeight(item.outcome)"
-            rx="3"
-            class="fill-rose-500 transition-all duration-300"
+            rx="1"
+            fill="var(--ink-outcome)"
+            class="transition-all duration-300"
           />
 
           <!-- Month X Label -->
@@ -91,12 +90,8 @@
             :x="idx * 60 + 30"
             y="146"
             text-anchor="middle"
-            class="text-[10px] font-semibold"
-            :class="
-              activeMonth?.month === item.month
-                ? 'fill-slate-900 dark:fill-white'
-                : 'fill-slate-400 dark:fill-slate-500'
-            "
+            class="text-[10px] font-bold uppercase"
+            :fill="activeMonth?.month === item.month ? 'var(--ink-primary)' : 'var(--ink-muted)'"
           >
             {{ shortMonth(item.month) }}
           </text>
@@ -106,15 +101,15 @@
       <!-- Touch-First Selected Month Summary Readout -->
       <div
         v-if="activeMonth"
-        class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-2"
+        class="p-3 rounded-xs receipt-well space-y-2"
       >
-        <div class="flex items-center justify-between text-xs">
-          <span class="font-bold text-slate-900 dark:text-white">
+        <div class="flex items-center justify-between text-xs pb-1.5 border-b border-dashed border-[var(--border-rule)]">
+          <span class="font-bold uppercase tracking-wider text-[var(--ink-primary)]">
             {{ formatMonthLabel(activeMonth.month) }}
           </span>
           <span
             class="font-bold"
-            :class="activeMonth.balance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'"
+            :class="activeMonth.balance >= 0 ? 'text-[var(--ink-income)]' : 'text-[var(--ink-outcome)]'"
           >
             Saldo: {{ formatIDR(activeMonth.balance) }}
           </span>
@@ -122,16 +117,16 @@
 
         <div class="grid grid-cols-3 gap-2 text-[11px]">
           <div>
-            <span class="text-slate-400 block">Masuk</span>
-            <span class="font-bold text-emerald-600 dark:text-emerald-400">{{ formatIDR(activeMonth.income) }}</span>
+            <span class="text-[var(--ink-muted)] uppercase block text-[10px]">Masuk</span>
+            <span class="font-bold text-[var(--ink-income)]">{{ formatIDR(activeMonth.income) }}</span>
           </div>
           <div>
-            <span class="text-slate-400 block">Tabung</span>
-            <span class="font-bold text-blue-600 dark:text-blue-400">{{ formatIDR(activeMonth.saving) }}</span>
+            <span class="text-[var(--ink-muted)] uppercase block text-[10px]">Tabung</span>
+            <span class="font-bold text-[var(--ink-saving)]">{{ formatIDR(activeMonth.saving) }}</span>
           </div>
           <div>
-            <span class="text-slate-400 block">Keluar</span>
-            <span class="font-bold text-rose-600 dark:text-rose-400">{{ formatIDR(activeMonth.outcome) }}</span>
+            <span class="text-[var(--ink-muted)] uppercase block text-[10px]">Keluar</span>
+            <span class="font-bold text-[var(--ink-outcome)]">{{ formatIDR(activeMonth.outcome) }}</span>
           </div>
         </div>
       </div>
