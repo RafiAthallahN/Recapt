@@ -44,14 +44,13 @@
           class="cursor-pointer"
           @click="selectedMonthKey = item.month"
         >
-          <!-- Highlight Column Backdrop -->
+          <!-- Transparent Touch Hit Target -->
           <rect
             :x="idx * 60 + 4"
             y="8"
             width="52"
-            height="144"
-            rx="2"
-            :fill="activeMonth?.month === item.month ? 'var(--bg-paper-recessed)' : 'transparent'"
+            height="148"
+            fill="transparent"
           />
 
           <!-- Income Bar -->
@@ -63,6 +62,7 @@
             rx="1"
             fill="var(--ink-income)"
             class="transition-all duration-300"
+            :opacity="activeMonth?.month === item.month ? 1 : 0.45"
           />
           <!-- Saving Bar (gross) -->
           <rect
@@ -73,6 +73,7 @@
             rx="1"
             fill="var(--ink-saving)"
             class="transition-all duration-300"
+            :opacity="activeMonth?.month === item.month ? 1 : 0.45"
           />
           <!-- Outcome Bar -->
           <rect
@@ -83,6 +84,7 @@
             rx="1"
             fill="var(--ink-outcome)"
             class="transition-all duration-300"
+            :opacity="activeMonth?.month === item.month ? 1 : 0.45"
           />
 
           <!-- Month X Label -->
@@ -95,6 +97,17 @@
           >
             {{ shortMonth(item.month) }}
           </text>
+
+          <!-- Selected Month Underline Indicator -->
+          <rect
+            v-if="activeMonth?.month === item.month"
+            :x="idx * 60 + 18"
+            y="151"
+            width="24"
+            height="2"
+            rx="1"
+            fill="var(--ink-primary)"
+          />
         </g>
       </svg>
 
