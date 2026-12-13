@@ -56,6 +56,62 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure Gradle Maven Central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat <<'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+          def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2"
+
+          def prependMirror = { repos ->
+              def hasMirror = repos.any {
+                  it instanceof MavenArtifactRepository && it.url?.toString()?.startsWith(mirrorUrl)
+              }
+              if (!hasMirror) {
+                  def mirror = repos.maven { url = uri(mirrorUrl) }
+                  repos.remove(mirror)
+                  repos.add(0, mirror)
+              }
+          }
+
+          def patchRepositories = { repos, boolean includePluginPortalIfEmpty ->
+              if (includePluginPortalIfEmpty && repos.isEmpty()) {
+                  repos.maven { url = uri(mirrorUrl) }
+                  repos.gradlePluginPortal()
+                  return
+              }
+
+              repos.all { repo ->
+                  if (repo instanceof MavenArtifactRepository) {
+                      def current = repo.url?.toString() ?: ""
+                      if (current.startsWith("https://repo.maven.apache.org/maven2") ||
+                          current.startsWith("https://repo1.maven.org/maven2")) {
+                          repo.setUrl(mirrorUrl)
+                      }
+                  }
+              }
+
+              if (!repos.isEmpty()) {
+                  prependMirror(repos)
+              }
+          }
+
+          gradle.settingsEvaluated { settings ->
+              patchRepositories(settings.pluginManagement.repositories, true)
+              patchRepositories(settings.dependencyResolutionManagement.repositories, false)
+          }
+
+          gradle.beforeProject { project ->
+              patchRepositories(project.buildscript.repositories, false)
+              prependMirror(project.buildscript.repositories)
+              patchRepositories(project.repositories, false)
+          }
+          EOF
+
       - name: Setup Android SDK & NDK
         uses: android-actions/setup-android@v3
         with:
