@@ -18,13 +18,15 @@ import type {
 } from '../types/database';
 
 const selectedMonth = ref<string>(getCurrentMonthISO());
-const wealthSummary = ref<WealthSummary>({ total_cash: 0, total_asset: 0 });
+const wealthSummary = ref<WealthSummary>({ total_cash: 0, total_asset: 0, total_debt: 0 });
 const monthlySummary = ref<MonthlyTotal>({
   month: selectedMonth.value,
   income: 0,
   outcome: 0,
   saving: 0,
   saving_withdrawal: 0,
+  paylater_expense: 0,
+  debt_payment: 0,
   balance: 0,
 });
 const categoryBreakdown = ref<CategoryBreakdownItem[]>([]);

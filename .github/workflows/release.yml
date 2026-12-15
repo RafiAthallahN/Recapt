@@ -31,10 +31,18 @@ jobs:
           TAG: ${{ steps.meta.outputs.tag }}
         run: |
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" \
-              --draft \
-              --title "Recapt $TAG" \
-              --generate-notes
+            TAG_NOTES=$(git tag -l --format='%(contents)' "$TAG" | sed '/^-----BEGIN PGP SIGNATURE-----/,$d')
+            if [ -n "$(printf '%s' "$TAG_NOTES" | tr -d '[:space:]')" ]; then
+              gh release create "$TAG" \
+                --draft \
+                --title "Recapt $TAG" \
+                --notes "$TAG_NOTES"
+            else
+              gh release create "$TAG" \
+                --draft \
+                --title "Recapt $TAG" \
+                --generate-notes
+            fi
           fi
 
   publish-android:

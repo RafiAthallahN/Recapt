@@ -15,10 +15,13 @@ export async function fetchWealthSummary(): Promise<WealthSummary> {
   const db = await getDb();
   if (db) {
     const rows = await db.select<WealthSummary[]>(
-      `SELECT COALESCE(total_cash, 0) AS total_cash, COALESCE(total_asset, 0) AS total_asset
+      `SELECT
+         COALESCE(total_cash, 0) AS total_cash,
+         COALESCE(total_asset, 0) AS total_asset,
+         COALESCE(total_debt, 0) AS total_debt
        FROM wealth_summary`
     );
-    return rows[0] ?? { total_cash: 0, total_asset: 0 };
+    return rows[0] ?? { total_cash: 0, total_asset: 0, total_debt: 0 };
   }
 
   const txs = getFallback<Transaction>(FALLBACK_KEYS.transactions, []).filter(
@@ -26,6 +29,7 @@ export async function fetchWealthSummary(): Promise<WealthSummary> {
   );
   let total_cash = 0;
   let total_asset = 0;
+  let total_debt = 0;
   for (const t of txs) {
     if (t.type === 'income') total_cash += t.amount;
     else if (t.type === 'outcome') total_cash -= t.amount;
@@ -35,9 +39,14 @@ export async function fetchWealthSummary(): Promise<WealthSummary> {
     } else if (t.type === 'saving_withdrawal') {
       total_cash += t.amount;
       total_asset -= t.amount;
+    } else if (t.type === 'paylater_expense') {
+      total_debt += t.amount;
+    } else if (t.type === 'debt_payment') {
+      total_cash -= t.amount;
+      total_debt -= t.amount;
     }
   }
-  return { total_cash, total_asset };
+  return { total_cash, total_asset, total_debt };
 }
 
 export async function fetchNetIncome(): Promise<number> {
@@ -55,19 +64,30 @@ export async function fetchMonthlySummary(month: string): Promise<MonthlyTotal> 
          COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) AS income,
          COALESCE(SUM(CASE WHEN type = 'outcome' THEN amount ELSE 0 END), 0) AS outcome,
          COALESCE(SUM(CASE WHEN type = 'saving' THEN amount ELSE 0 END), 0) AS saving,
-         COALESCE(SUM(CASE WHEN type = 'saving_withdrawal' THEN amount ELSE 0 END), 0) AS saving_withdrawal
+         COALESCE(SUM(CASE WHEN type = 'saving_withdrawal' THEN amount ELSE 0 END), 0) AS saving_withdrawal,
+         COALESCE(SUM(CASE WHEN type = 'paylater_expense' THEN amount ELSE 0 END), 0) AS paylater_expense,
+         COALESCE(SUM(CASE WHEN type = 'debt_payment' THEN amount ELSE 0 END), 0) AS debt_payment
        FROM transactions
        WHERE is_deleted = 0 AND date >= $1 AND date < $2`,
       [start, nextStart]
     );
-    const r = rows[0] ?? { income: 0, outcome: 0, saving: 0, saving_withdrawal: 0 };
+    const r = rows[0] ?? {
+      income: 0,
+      outcome: 0,
+      saving: 0,
+      saving_withdrawal: 0,
+      paylater_expense: 0,
+      debt_payment: 0,
+    };
     return {
       month,
       income: r.income,
       outcome: r.outcome,
       saving: r.saving,
       saving_withdrawal: r.saving_withdrawal,
-      balance: r.income - r.outcome - r.saving + r.saving_withdrawal,
+      paylater_expense: r.paylater_expense,
+      debt_payment: r.debt_payment,
+      balance: r.income - r.outcome - r.saving + r.saving_withdrawal - r.debt_payment,
     };
   }
 
@@ -78,11 +98,15 @@ export async function fetchMonthlySummary(month: string): Promise<MonthlyTotal> 
   let outcome = 0;
   let saving = 0;
   let saving_withdrawal = 0;
+  let paylater_expense = 0;
+  let debt_payment = 0;
   for (const t of txs) {
     if (t.type === 'income') income += t.amount;
     else if (t.type === 'outcome') outcome += t.amount;
     else if (t.type === 'saving') saving += t.amount;
     else if (t.type === 'saving_withdrawal') saving_withdrawal += t.amount;
+    else if (t.type === 'paylater_expense') paylater_expense += t.amount;
+    else if (t.type === 'debt_payment') debt_payment += t.amount;
   }
   return {
     month,
@@ -90,7 +114,9 @@ export async function fetchMonthlySummary(month: string): Promise<MonthlyTotal> 
     outcome,
     saving,
     saving_withdrawal,
-    balance: income - outcome - saving + saving_withdrawal,
+    paylater_expense,
+    debt_payment,
+    balance: income - outcome - saving + saving_withdrawal - debt_payment,
   };
 }
 
@@ -113,7 +139,7 @@ export async function fetchCategoryBreakdownForMonth(
        FROM transactions t
        LEFT JOIN categories c ON t.category_id = c.id
        WHERE t.is_deleted = 0
-         AND t.type = $1
+         AND (t.type = $1 OR ($1 = 'outcome' AND t.type = 'paylater_expense'))
          AND t.date >= $2
          AND t.date < $3
        GROUP BY COALESCE(t.category_id, COALESCE(NULLIF(LOWER(TRIM(t.category)), ''), '__uncategorized__'))
@@ -124,7 +150,11 @@ export async function fetchCategoryBreakdownForMonth(
     const categories = getFallback<Category>(FALLBACK_KEYS.categories, []);
     const catMap = new Map(categories.map((c) => [c.id, c.name]));
     const txs = getFallback<Transaction>(FALLBACK_KEYS.transactions, []).filter(
-      (t) => t.is_deleted === 0 && t.type === type && t.date >= start && t.date < nextStart
+      (t) =>
+        t.is_deleted === 0 &&
+        (t.type === type || (type === 'outcome' && t.type === 'paylater_expense')) &&
+        t.date >= start &&
+        t.date < nextStart
     );
     const grouped = new Map<string, { category_id: string | null; name: string; total: number }>();
     for (const t of txs) {
@@ -183,6 +213,8 @@ export async function fetchMonthlyTotalsWindow(
       outcome: 0,
       saving: 0,
       saving_withdrawal: 0,
+      paylater_expense: 0,
+      debt_payment: 0,
       balance: 0,
     });
   }
@@ -195,10 +227,13 @@ export async function fetchMonthlyTotalsWindow(
          COALESCE(SUM(CASE WHEN type = 'outcome' THEN amount ELSE 0 END), 0) AS outcome,
          COALESCE(SUM(CASE WHEN type = 'saving' THEN amount ELSE 0 END), 0) AS saving,
          COALESCE(SUM(CASE WHEN type = 'saving_withdrawal' THEN amount ELSE 0 END), 0) AS saving_withdrawal,
+         COALESCE(SUM(CASE WHEN type = 'paylater_expense' THEN amount ELSE 0 END), 0) AS paylater_expense,
+         COALESCE(SUM(CASE WHEN type = 'debt_payment' THEN amount ELSE 0 END), 0) AS debt_payment,
          COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0)
          - COALESCE(SUM(CASE WHEN type = 'outcome' THEN amount ELSE 0 END), 0)
          - COALESCE(SUM(CASE WHEN type = 'saving' THEN amount ELSE 0 END), 0)
-         + COALESCE(SUM(CASE WHEN type = 'saving_withdrawal' THEN amount ELSE 0 END), 0) AS balance
+         + COALESCE(SUM(CASE WHEN type = 'saving_withdrawal' THEN amount ELSE 0 END), 0)
+         - COALESCE(SUM(CASE WHEN type = 'debt_payment' THEN amount ELSE 0 END), 0) AS balance
        FROM transactions
        WHERE is_deleted = 0 AND date >= $1 AND date < $2
        GROUP BY month
@@ -222,8 +257,10 @@ export async function fetchMonthlyTotalsWindow(
       else if (t.type === 'outcome') entry.outcome += t.amount;
       else if (t.type === 'saving') entry.saving += t.amount;
       else if (t.type === 'saving_withdrawal') entry.saving_withdrawal += t.amount;
+      else if (t.type === 'paylater_expense') entry.paylater_expense += t.amount;
+      else if (t.type === 'debt_payment') entry.debt_payment += t.amount;
       entry.balance =
-        entry.income - entry.outcome - entry.saving + entry.saving_withdrawal;
+        entry.income - entry.outcome - entry.saving + entry.saving_withdrawal - entry.debt_payment;
     }
   }
 
@@ -261,7 +298,7 @@ export async function fetchCategoryTrendsWindow(
        FROM transactions t
        JOIN categories c ON t.category_id = c.id
        WHERE t.is_deleted = 0
-         AND t.type = $1
+         AND (t.type = $1 OR ($1 = 'outcome' AND t.type = 'paylater_expense'))
          AND t.date >= $2
          AND t.date < $3
        GROUP BY c.id, month
@@ -274,7 +311,7 @@ export async function fetchCategoryTrendsWindow(
     const txs = getFallback<Transaction>(FALLBACK_KEYS.transactions, []).filter(
       (t) =>
         t.is_deleted === 0 &&
-        t.type === type &&
+        (t.type === type || (type === 'outcome' && t.type === 'paylater_expense')) &&
         t.category_id &&
         t.date >= start &&
         t.date < nextStart
@@ -354,7 +391,7 @@ export async function fetchWeeklyTotals(): Promise<WeeklyTotal[]> {
     if (!weekStr) continue;
     if (!groups[weekStr]) groups[weekStr] = { income: 0, outcome: 0, saving: 0 };
     if (t.type === 'income') groups[weekStr].income += t.amount;
-    if (t.type === 'outcome') groups[weekStr].outcome += t.amount;
+    if (t.type === 'outcome' || t.type === 'paylater_expense') groups[weekStr].outcome += t.amount;
     if (t.type === 'saving') groups[weekStr].saving += t.amount;
   }
   return Object.entries(groups)

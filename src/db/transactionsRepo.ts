@@ -6,15 +6,19 @@ import {
   saveFallback,
 } from './client';
 import { getCurrentISOString } from '../utils/date';
-import type { Category, Transaction } from '../types/database';
+import type { Category, PaylaterProvider, Transaction } from '../types/database';
 
 export async function fetchTransactions(): Promise<Transaction[]> {
   const db = await getDb();
   if (db) {
     return await db.select<Transaction[]>(
-      `SELECT t.*, COALESCE(c.name, t.category) AS category_name
+      `SELECT
+         t.*,
+         COALESCE(c.name, t.category) AS category_name,
+         p.name AS paylater_provider_name
        FROM transactions t
        LEFT JOIN categories c ON t.category_id = c.id
+       LEFT JOIN paylater_providers p ON t.paylater_provider_id = p.id
        WHERE t.is_deleted = 0
        ORDER BY t.date DESC, t.created_at DESC`
     );
@@ -22,12 +26,15 @@ export async function fetchTransactions(): Promise<Transaction[]> {
 
   const categories = getFallback<Category>(FALLBACK_KEYS.categories, []);
   const catMap = new Map(categories.map((c) => [c.id, c.name]));
+  const providers = getFallback<PaylaterProvider>(FALLBACK_KEYS.paylaterProviders, []);
+  const provMap = new Map(providers.map((p) => [p.id, p.name]));
 
   return getFallback<Transaction>(FALLBACK_KEYS.transactions, [])
     .filter((t) => t.is_deleted === 0)
     .map((t) => ({
       ...t,
       category_name: (t.category_id ? catMap.get(t.category_id) : null) ?? t.category ?? null,
+      paylater_provider_name: t.paylater_provider_id ? provMap.get(t.paylater_provider_id) ?? null : null,
     }))
     .sort((a, b) => b.date.localeCompare(a.date) || b.created_at.localeCompare(a.created_at));
 }
@@ -38,8 +45,9 @@ export async function addTransaction(tx: Omit<Transaction, 'is_deleted'>): Promi
     await db.execute(
       `INSERT INTO transactions (
          id, date, type, description, amount, category, category_id,
-         recurring_template_id, wishlist_item_id, created_at, updated_at, is_deleted
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 0)`,
+         paylater_provider_id, recurring_template_id, wishlist_item_id,
+         created_at, updated_at, is_deleted
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 0)`,
       [
         tx.id,
         tx.date,
@@ -48,6 +56,7 @@ export async function addTransaction(tx: Omit<Transaction, 'is_deleted'>): Promi
         tx.amount,
         tx.category ?? null,
         tx.category_id ?? null,
+        tx.paylater_provider_id ?? null,
         tx.recurring_template_id ?? null,
         tx.wishlist_item_id ?? null,
         tx.created_at,
@@ -82,6 +91,7 @@ export async function updateTransaction(tx: Partial<Transaction> & { id: string 
     if ('amount' in tx && tx.amount !== undefined) pushField('amount', tx.amount);
     if ('category' in tx) pushField('category', tx.category ?? null);
     if ('category_id' in tx) pushField('category_id', tx.category_id ?? null);
+    if ('paylater_provider_id' in tx) pushField('paylater_provider_id', tx.paylater_provider_id ?? null);
 
     pushField('updated_at', updatedAt);
     params.push(tx.id);

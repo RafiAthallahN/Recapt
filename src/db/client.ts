@@ -52,6 +52,7 @@ export const FALLBACK_KEYS = {
   wishlist: 'recapt_fallback_wishlist',
   categories: 'recapt_fallback_categories',
   budgets: 'recapt_fallback_budgets',
+  paylaterProviders: 'recapt_fallback_paylater_providers',
 } as const;
 
 export function getFallback<T>(key: string, defaultVal: T[]): T[] {

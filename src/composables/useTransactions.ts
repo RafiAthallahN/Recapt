@@ -39,10 +39,12 @@ export function useTransactions() {
         selectedTypeFilter.value === 'all' || t.type === selectedTypeFilter.value;
       const q = searchQuery.value.trim().toLowerCase();
       const catLabel = (t.category_name || t.category || '').toLowerCase();
+      const provLabel = (t.paylater_provider_name || '').toLowerCase();
       const matchesSearch =
         !q ||
         t.description.toLowerCase().includes(q) ||
         catLabel.includes(q) ||
+        provLabel.includes(q) ||
         t.amount.toString().includes(q);
       return matchesType && matchesSearch;
     });
@@ -63,6 +65,7 @@ export function useTransactions() {
     amount: number;
     category?: string | null;
     category_id?: string | null;
+    paylater_provider_id?: string | null;
     date?: string;
     recurring_template_id?: string;
     wishlist_item_id?: string;
@@ -79,6 +82,7 @@ export function useTransactions() {
       amount: payload.amount,
       category: payload.category ?? null,
       category_id: payload.category_id ?? null,
+      paylater_provider_id: payload.paylater_provider_id ?? null,
       recurring_template_id: payload.recurring_template_id ?? null,
       wishlist_item_id: payload.wishlist_item_id ?? null,
       created_at: now,

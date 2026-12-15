@@ -4,12 +4,13 @@ import {
   fetchRecurringTemplates,
   addRecurringTemplate as repoAddTemplate,
   updateRecurringProgress,
+  toggleRecurringActive as repoToggleActive,
   deleteRecurringTemplate as repoDeleteTemplate,
 } from '../db/recurringRepo';
 import { ensureSystemCategory } from '../db/categoriesRepo';
 import { useTransactions } from './useTransactions';
 import { getCurrentISOString, getTodayISO } from '../utils/date';
-import type { CategoryType, RecurringTemplate } from '../types/database';
+import type { RecurringTemplate, RecurringType } from '../types/database';
 
 const templates = ref<RecurringTemplate[]>([]);
 const isLoading = ref(false);
@@ -44,8 +45,17 @@ export function useRecurring() {
 
   const totalMonthlyCommitments = computed(() => {
     return activeTemplates.value
-      .filter((t) => t.type === 'outcome')
+      .filter((t) => t.type === 'outcome' || t.type === 'debt_payment')
       .reduce((acc, t) => acc + t.amount, 0);
+  });
+
+  const paidThisMonthIds = computed(() => {
+    const currentMonthPrefix = getTodayISO().substring(0, 7);
+    return new Set(
+      transactions.value
+        .filter((tx) => tx.recurring_template_id && tx.date.startsWith(currentMonthPrefix))
+        .map((tx) => tx.recurring_template_id!)
+    );
   });
 
   /**
@@ -83,10 +93,10 @@ export function useRecurring() {
           }
 
           let categoryId = t.category_id ?? null;
-          let categoryName = t.category_name ?? t.category ?? 'Tagihan Rutin';
+          let categoryName = t.category_name ?? t.category ?? null;
 
-          if (!categoryId) {
-            const sysCat = await ensureSystemCategory(categoryName, t.type);
+          if (t.type !== 'debt_payment' && !categoryId) {
+            const sysCat = await ensureSystemCategory(categoryName || 'Tagihan Rutin', t.type);
             categoryId = sysCat.id;
             categoryName = sysCat.name;
           }
@@ -95,8 +105,9 @@ export function useRecurring() {
             type: t.type,
             description: desc,
             amount: t.amount,
-            category: categoryName,
-            category_id: categoryId,
+            category: t.type === 'debt_payment' ? null : categoryName,
+            category_id: t.type === 'debt_payment' ? null : categoryId,
+            paylater_provider_id: t.paylater_provider_id ?? null,
             date: dueDate > todayStr ? todayStr : dueDate,
             recurring_template_id: t.id,
           });
@@ -118,9 +129,10 @@ export function useRecurring() {
   async function createTemplate(payload: {
     description: string;
     amount: number;
-    type: CategoryType;
+    type: RecurringType;
     category?: string | null;
     category_id?: string | null;
+    paylater_provider_id?: string | null;
     day_of_month: number;
     start_date?: string;
     total_installments?: number | null;
@@ -134,8 +146,9 @@ export function useRecurring() {
       description: payload.description,
       amount: payload.amount,
       type: payload.type,
-      category: payload.category ?? null,
-      category_id: payload.category_id ?? null,
+      category: payload.type === 'debt_payment' ? null : payload.category ?? null,
+      category_id: payload.type === 'debt_payment' ? null : payload.category_id ?? null,
+      paylater_provider_id: payload.type === 'debt_payment' ? payload.paylater_provider_id ?? null : null,
       day_of_month: payload.day_of_month,
       start_date: payload.start_date || getTodayISO(),
       total_installments: payload.total_installments ?? null,
@@ -149,6 +162,14 @@ export function useRecurring() {
     await checkAndGenerateRecurringTransactions();
   }
 
+  async function toggleTemplateActive(id: string, nextActive: number) {
+    await repoToggleActive(id, nextActive);
+    await loadTemplates();
+    if (nextActive === 1) {
+      await checkAndGenerateRecurringTransactions();
+    }
+  }
+
   async function deleteTemplate(id: string) {
     await repoDeleteTemplate(id);
     await loadTemplates();
@@ -159,10 +180,12 @@ export function useRecurring() {
     activeTemplates,
     inactiveTemplates,
     totalMonthlyCommitments,
+    paidThisMonthIds,
     isLoading,
     loadTemplates,
     checkAndGenerateRecurringTransactions,
     createTemplate,
+    toggleTemplateActive,
     deleteTemplate,
   };
 }

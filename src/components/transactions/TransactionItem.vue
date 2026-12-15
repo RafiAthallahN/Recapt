@@ -5,10 +5,10 @@
       <span
         class="w-9 py-1 rounded-xs text-[10px] font-bold uppercase tracking-wider text-center shrink-0"
         :class="{
-          'bg-[var(--bg-outcome-tint)] text-[var(--ink-outcome)]': transaction.type === 'outcome',
+          'bg-[var(--bg-outcome-tint)] text-[var(--ink-outcome)]': transaction.type === 'outcome' || transaction.type === 'debt_payment',
           'bg-[var(--bg-income-tint)] text-[var(--ink-income)]': transaction.type === 'income',
           'bg-[var(--bg-saving-tint)] text-[var(--ink-saving)]': transaction.type === 'saving',
-          'bg-[var(--bg-amber-tint)] text-[var(--ink-amber)]': transaction.type === 'saving_withdrawal',
+          'bg-[var(--bg-amber-tint)] text-[var(--ink-amber)]': transaction.type === 'saving_withdrawal' || transaction.type === 'paylater_expense',
         }"
       >
         {{ typeCode }}
@@ -25,6 +25,18 @@
             class="inline-block px-1.5 py-0.5 rounded-xs receipt-stamp text-[9px] font-bold"
           >
             {{ displayCategory }}
+          </span>
+          <span
+            v-if="transaction.paylater_provider_name"
+            class="inline-block px-1.5 py-0.5 rounded-xs bg-[var(--bg-amber-tint)] text-[9px] font-bold uppercase text-[var(--ink-amber)]"
+          >
+            {{ transaction.paylater_provider_name }}
+          </span>
+          <span
+            v-if="transaction.type === 'debt_payment'"
+            class="inline-block px-1.5 py-0.5 rounded-xs bg-[var(--bg-outcome-tint)] text-[9px] font-bold uppercase text-[var(--ink-outcome)]"
+          >
+            Bayar Hutang
           </span>
           <span
             v-if="transaction.type === 'saving_withdrawal'"
@@ -45,10 +57,10 @@
       <span
         class="font-bold text-xs sm:text-sm tracking-tight whitespace-nowrap"
         :class="{
-          'text-[var(--ink-outcome)]': transaction.type === 'outcome',
+          'text-[var(--ink-outcome)]': transaction.type === 'outcome' || transaction.type === 'debt_payment',
           'text-[var(--ink-income)]': transaction.type === 'income',
           'text-[var(--ink-saving)]': transaction.type === 'saving',
-          'text-[var(--ink-amber)]': transaction.type === 'saving_withdrawal',
+          'text-[var(--ink-amber)]': transaction.type === 'saving_withdrawal' || transaction.type === 'paylater_expense',
         }"
       >
         {{ formatIDRWithSign(transaction.amount, transaction.type) }}
@@ -91,6 +103,10 @@ const typeCode = computed(() => {
       return 'SAV';
     case 'saving_withdrawal':
       return 'WDR';
+    case 'paylater_expense':
+      return 'PAY';
+    case 'debt_payment':
+      return 'DBT';
     default:
       return 'OUT';
   }

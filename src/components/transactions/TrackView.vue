@@ -66,6 +66,20 @@
         >
           Tarik
         </button>
+        <button
+          @click="selectedTypeFilter = 'paylater_expense'"
+          class="flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-xs text-[10px] sm:text-[11px] font-bold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer"
+          :class="selectedTypeFilter === 'paylater_expense' ? 'bg-[var(--ink-amber)] text-white' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-amber)]'"
+        >
+          PayLater
+        </button>
+        <button
+          @click="selectedTypeFilter = 'debt_payment'"
+          class="flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 rounded-xs text-[10px] sm:text-[11px] font-bold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer"
+          :class="selectedTypeFilter === 'debt_payment' ? 'bg-[var(--ink-outcome)] text-white' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-outcome)]'"
+        >
+          Bayar
+        </button>
       </div>
     </div>
 

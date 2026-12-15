@@ -20,6 +20,9 @@
     <WealthSummaryCards
       :total-cash="wealthSummary.total_cash"
       :total-asset="wealthSummary.total_asset"
+      :total-debt="wealthSummary.total_debt"
+      :debt-balances="activeDebtBalances"
+      @pay-debt="$emit('openPayDebt', $event)"
     />
 
     <!-- Month Period Selector -->
@@ -85,9 +88,11 @@ import CategoryBudgetDrawer from './CategoryBudgetDrawer.vue';
 import { useTransactions } from '../../composables/useTransactions';
 import { useAnalytics } from '../../composables/useAnalytics';
 import { useBudgets } from '../../composables/useBudgets';
+import { usePaylater } from '../../composables/usePaylater';
 
 defineEmits<{
   (e: 'openQuickAdd'): void;
+  (e: 'openPayDebt', providerId: string): void;
   (e: 'viewTrackTab'): void;
 }>();
 
@@ -105,6 +110,7 @@ const {
   resetToCurrentMonth,
 } = useAnalytics();
 const { budgetProgress, loadBudgetProgress } = useBudgets();
+const { activeDebtBalances, loadPaylaterData } = usePaylater();
 
 const isDrawerOpen = ref(false);
 const drawerFocusCategoryId = ref<string | null>(null);
@@ -119,6 +125,6 @@ async function handleDelete(id: string) {
 }
 
 onMounted(async () => {
-  await Promise.all([loadTransactions(), loadAnalytics(), loadBudgetProgress()]);
+  await Promise.all([loadTransactions(), loadAnalytics(), loadBudgetProgress(), loadPaylaterData()]);
 });
 </script>

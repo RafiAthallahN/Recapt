@@ -18,7 +18,8 @@ export function formatIDRWithSign(amount: number, type?: TransactionType): strin
   if (isNaN(amount)) return 'Rp 0';
   const absFormatted = formatIDR(Math.abs(amount));
   if (type === 'income' || type === 'saving_withdrawal') return `+ ${absFormatted}`;
-  if (type === 'outcome') return `- ${absFormatted}`;
+  if (type === 'outcome' || type === 'debt_payment') return `- ${absFormatted}`;
+  if (type === 'paylater_expense') return absFormatted;
   if (amount < 0) return `- ${absFormatted}`;
   return absFormatted;
 }

@@ -38,6 +38,12 @@ pub fn run() {
             sql: include_str!("../migrations/02_budgets_and_monthly.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 3,
+            description: "paylater_debt",
+            sql: include_str!("../migrations/03_paylater_debt.sql"),
+            kind: MigrationKind::Up,
+        },
     ];
 
     tauri::Builder::default()

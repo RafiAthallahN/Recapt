@@ -182,7 +182,10 @@ export async function fetchBudgetProgressForMonth(
            FROM transactions t
            WHERE t.is_deleted = 0
              AND t.category_id = c.id
-             AND t.type = c.type
+             AND (
+               t.type = c.type
+               OR (c.type = 'outcome' AND t.type = 'paylater_expense')
+             )
              AND t.date >= $2
              AND t.date < $3
          ), 0) AS actual_amount
@@ -242,7 +245,11 @@ export async function fetchBudgetProgressForMonth(
           ? activeBudget.amount
           : null;
       const actualAmount = txs
-        .filter((t) => t.category_id === c.id && t.type === c.type)
+        .filter(
+          (t) =>
+            t.category_id === c.id &&
+            (t.type === c.type || (c.type === 'outcome' && t.type === 'paylater_expense'))
+        )
         .reduce((acc, t) => acc + t.amount, 0);
 
       return {

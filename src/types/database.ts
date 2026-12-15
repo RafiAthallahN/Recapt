@@ -1,5 +1,30 @@
-export type TransactionType = 'income' | 'outcome' | 'saving' | 'saving_withdrawal';
+export type TransactionType =
+  | 'income'
+  | 'outcome'
+  | 'saving'
+  | 'saving_withdrawal'
+  | 'paylater_expense'
+  | 'debt_payment';
 export type CategoryType = 'income' | 'outcome' | 'saving';
+export type RecurringType = CategoryType | 'debt_payment';
+
+export interface PaylaterProvider {
+  id: string;
+  name: string;
+  default_due_day?: number | null;
+  created_at: string;
+  updated_at: string;
+  is_deleted: number; // 0 or 1
+}
+
+export interface PaylaterProviderBalance {
+  provider_id: string;
+  provider_name: string;
+  default_due_day?: number | null;
+  total_charged: number;
+  total_paid: number;
+  remaining_debt: number;
+}
 
 export interface Category {
   id: string;
@@ -29,6 +54,8 @@ export interface Transaction {
   category?: string | null; // Legacy read-only text in v2
   category_id?: string | null;
   category_name?: string | null; // Joined from categories.name
+  paylater_provider_id?: string | null;
+  paylater_provider_name?: string | null; // Joined from paylater_providers.name
   recurring_template_id?: string | null;
   wishlist_item_id?: string | null;
   created_at: string;
@@ -40,10 +67,12 @@ export interface RecurringTemplate {
   id: string;
   description: string;
   amount: number; // Integer in Rupiah
-  type: CategoryType;
+  type: RecurringType;
   category?: string | null;
   category_id?: string | null;
   category_name?: string | null;
+  paylater_provider_id?: string | null;
+  paylater_provider_name?: string | null;
   day_of_month: number; // 1-31
   start_date: string; // YYYY-MM-DD
   total_installments?: number | null; // null = indefinite
@@ -84,12 +113,15 @@ export interface MonthlyTotal {
   outcome: number;
   saving: number;
   saving_withdrawal: number;
+  paylater_expense: number;
+  debt_payment: number;
   balance: number;
 }
 
 export interface WealthSummary {
   total_cash: number;
   total_asset: number;
+  total_debt: number;
 }
 
 export interface CategoryBreakdownItem {
